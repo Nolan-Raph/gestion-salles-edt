@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FST Settat | Emploi du Temps</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --fst-navy:#1B3A6B; --fst-blue:#2563EB; --fst-blue-lt:#EFF4FF;
+            --fst-green:#059669; --fst-green-lt:#ECFDF5;
+            --fst-amber:#F59E0B; --fst-amber-lt:#FFFBEB;
+            --fst-red:#DC2626; --fst-red-lt:#FEF2F2;
+            --fst-surface:#F8FAFF; --fst-card:#FFFFFF;
+            --fst-border:#E2E8F4; --fst-muted:#64748B; --fst-text:#1E293B;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--fst-surface); color: var(--fst-text); margin: 0; }
+
+        .page-header { background: var(--fst-card); border-bottom: 1px solid var(--fst-border); padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .page-title { font-size: 18px; font-weight: 700; color: var(--fst-navy); }
+        .page-content { padding: 20px 28px; }
+
+        .fst-panel { background: var(--fst-card); border: 1px solid var(--fst-border); border-radius: 12px; overflow: hidden; }
+        .fst-panel-header { padding: 14px 20px; border-bottom: 1px solid var(--fst-border); display: flex; align-items: center; justify-content: space-between; }
+        .fst-panel-title { font-size: 14px; font-weight: 600; color: var(--fst-text); display: flex; align-items: center; gap: 8px; }
+        .fst-panel-title i { color: var(--fst-blue); }
+        .fst-panel-body { padding: 16px 20px; }
+
+        .fst-btn { height: 36px; padding: 0 16px; border-radius: 8px; font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif; display: inline-flex; align-items: center; gap: 7px; border: none; cursor: pointer; transition: all .15s; text-decoration: none; }
+        .fst-btn-primary { background: var(--fst-blue); color: #fff; }
+        .fst-btn-primary:hover { background: #1d4ed8; color: #fff; }
+        .fst-btn-outline { background: transparent; color: var(--fst-text); border: 1px solid var(--fst-border); }
+        .fst-btn-outline:hover { background: var(--fst-surface); }
+        .fst-btn-danger { background: var(--fst-red); color: #fff; }
+        .fst-btn-danger:hover { background: #b91c1c; color: #fff; }
+
+        .fst-form-label { font-size: 11px; font-weight: 600; color: var(--fst-muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 4px; display: block; }
+        .fst-input { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--fst-border); border-radius: 8px; font-size: 13px; font-family: 'Inter', sans-serif; color: var(--fst-text); background: var(--fst-card); transition: border-color .15s, box-shadow .15s; }
+        .fst-input:focus { outline: none; border-color: var(--fst-blue); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+
+        /* FullCalendar overrides */
+        .fc .fc-button-primary { background: var(--fst-blue) !important; border-color: var(--fst-blue) !important; font-family: 'Inter', sans-serif !important; font-size: 12px !important; font-weight: 600 !important; }
+        .fc .fc-button-primary:hover { background: #1d4ed8 !important; }
+        .fc .fc-button-primary:not(:disabled).fc-button-active { background: var(--fst-navy) !important; border-color: var(--fst-navy) !important; }
+        .fc .fc-col-header-cell-cushion { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; color: var(--fst-navy); text-decoration: none; }
+        .fc .fc-timegrid-slot-label { font-family: 'Inter', sans-serif; font-size: 11px; color: var(--fst-muted); }
+        .fc-theme-standard td, .fc-theme-standard th { border-color: var(--fst-border) !important; }
+        .fc .fc-toolbar-title { font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 700; color: var(--fst-navy); }
+        .fc-event { border-radius: 6px !important; padding: 2px 5px !important; font-size: 11.5px !important; }
+        .fc-event-title { font-weight: 600 !important; white-space: pre-line !important; }
+
+        /* Alertes */
+        .fst-alert { padding: 12px 16px; border-radius: 10px; font-size: 13.5px; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+        .fst-alert-success { background: var(--fst-green-lt); color: #065F46; border: 1px solid #A7F3D0; }
+        .fst-alert-danger   { background: var(--fst-red-lt);  color: #991B1B; border: 1px solid #FECACA; }
+        .fst-alert-warning  { background: var(--fst-amber-lt); color: #92400E; border: 1px solid #FDE68A; }
+
+        /* Modal */
+        .modal-content { border-radius: 14px; border: 1px solid var(--fst-border) !important; }
+        .modal-header { border-bottom: 1px solid var(--fst-border); padding: 16px 20px; }
+        .modal-footer { border-top: 1px solid var(--fst-border); padding: 12px 20px; gap: 8px; }
+        .modal-body { padding: 16px 20px; }
+
+        /* Modalité buttons */
+        .modalite-btn { cursor: pointer; border: 2px solid var(--fst-border); border-radius: 8px; padding: 8px 0; text-align: center; font-weight: 600; font-size: 12px; transition: all .15s; }
+        .modalite-btn.active-cm { border-color: var(--fst-blue); background: var(--fst-blue-lt); color: var(--fst-blue); }
+        .modalite-btn.active-td { border-color: var(--fst-amber); background: var(--fst-amber-lt); color: #92400E; }
+        .modalite-btn.active-tp { border-color: var(--fst-green); background: var(--fst-green-lt); color: #065F46; }
+
+        .groupe-radio-item input[type=radio] { display: none; }
+        .groupe-radio-item label { display: block; padding: 6px 10px; border-radius: 7px; border: 1.5px solid var(--fst-border); cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--fst-text); transition: all .15s; background: var(--fst-surface); }
+        .groupe-radio-item input[type=radio]:checked + label { border-color: var(--fst-blue); background: var(--fst-blue-lt); color: var(--fst-navy); }
+
+        #enseignantCMDisplay { background: var(--fst-surface); border: 1px solid var(--fst-border); border-radius: 8px; padding: 8px 12px; font-size: 13px; color: var(--fst-muted); font-style: italic; min-height: 36px; }
+
+        /* Conflit inline dans la modale */
+        #conflitAlert { transition: all .2s; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{responsable_pedagogique/navbar :: header}"></div>
+
+<div class="page-header">
+    <div class="page-title"><i class="bi bi-calendar3 me-2" style="color:var(--fst-blue)"></i>Emploi du temps — Planification libre</div>
+    <div class="d-flex gap-2">
+        <button class="fst-btn fst-btn-primary" onclick="ouvrirModalAjout()">
+            <i class="bi bi-plus-lg"></i> Ajouter une séance
+        </button>
+        <a th:href="@{/responsable_pedagogique/planning/export/pdf}" class="fst-btn fst-btn-outline">
+            <i class="bi bi-file-earmark-pdf"></i> PDF
+        </a>
+    </div>
+</div>
+
+<div class="page-content">
+
+    <div th:if="${error}" class="fst-alert fst-alert-danger">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i><span th:text="${error}"></span>
+    </div>
+    <div th:if="${success}" class="fst-alert fst-alert-success">
+        <i class="bi bi-check-circle-fill fs-5"></i><span th:text="${success}"></span>
+    </div>
+
+    <!-- Filtres -->
+    <div class="fst-panel mb-3">
+        <div class="fst-panel-header">
+            <div class="fst-panel-title"><i class="bi bi-funnel-fill"></i> Filtres</div>
+            <button id="btnResetFilters" class="fst-btn fst-btn-outline" style="height:28px;font-size:12px">
+                <i class="bi bi-arrow-counterclockwise"></i> Réinitialiser
+            </button>
+        </div>
+        <div class="fst-panel-body">
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <label class="fst-form-label"><i class="bi bi-calendar-event"></i> Aller à la date</label>
+                    <input type="date" id="datePickerSemaine" class="fst-input">
+                </div>
+                <div class="col-md-2">
+                    <label class="fst-form-label">Filière</label>
+                    <select id="filiereSelect" class="fst-input filter-select" data-placeholder="Toutes les filières">
+                        <option value=""></option>
+                        <option th:each="f : ${filieres}" th:value="${f.id}" th:text="${f.nom}"
+                                th:selected="${f.id == filiereIdSelectionne}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="fst-form-label">Niveau</label>
+                    <select id="niveauSelect" class="fst-input filter-select" data-placeholder="Tous les niveaux">
+                        <option value=""></option>
+                        <option th:each="n : ${niveauxDisponibles}" th:value="${n.id}" th:text="${n.intitule}"
+                                th:selected="${n.id == niveauIdSelectionne}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="fst-form-label">Groupe</label>
+                    <select id="groupeSelect" class="fst-input filter-select" data-placeholder="Tous">
+                        <option value=""></option>
+                        <option th:each="g : ${groupesDisponibles}" th:value="${g.id}" th:text="${g.nom}"
+                                th:selected="${g.id == groupeIdSelectionne}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="fst-form-label">Enseignant</label>
+                    <select id="enseignantSelect" class="fst-input filter-select" data-placeholder="Tous">
+                        <option value=""></option>
+                        <option th:each="e : ${enseignants}" th:value="${e.id}"
+                                th:text="${'Pr. ' + e.user.prenom + ' ' + e.user.nom}"
+                                th:selected="${e.id == enseignantIdSelectionne}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="fst-form-label">Salle</label>
+                    <select id="salleSelect" class="fst-input filter-select" data-placeholder="Toutes">
+                        <option value=""></option>
+                        <option th:each="s : ${salles}" th:value="${s.id}" th:text="${s.nom}"
+                                th:selected="${s.id == salleIdSelectionne}"></option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendrier -->
+    <div class="fst-panel">
+        <div class="fst-panel-body" style="padding:16px">
+            <div id="calendar"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ Modal Planifier ════════════════════════════════════════════════════ -->
+<div class="modal fade" id="seanceModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form id="seanceForm" th:action="@{/responsable_pedagogique/planning/save}" method="POST"
+                  th:object="${nouvelleSeance}">
+                <div class="modal-header">
+                    <h5 class="modal-title" style="font-family:'Inter',sans-serif;font-weight:700;font-size:15px">
+                        Planifier une séance
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+
+                    <!-- Alerte conflit inline -->
+                    <div id="conflitAlert" class="fst-alert d-none mb-3"></div>
+
+                    <input type="hidden" id="seanceId" th:field="*{id}"/>
+                    <input type="hidden" id="enseignantIdHidden" name="enseignant.id" value=""/>
+                    <input type="hidden" id="groupeIdHidden" name="groupe.id" value=""/>
+
+                    <!-- Modalité -->
+                    <div class="mb-3">
+                        <label class="fst-form-label">Type de cours</label>
+                        <input type="hidden" id="typeInput" th:field="*{type}" value="Cours"/>
+                        <div class="row g-2">
+                            <div class="col-4"><div class="modalite-btn active-cm" id="badge-cm" onclick="changerModalite('Cours')">CM — Cours Magistral</div></div>
+                            <div class="col-4"><div class="modalite-btn" id="badge-td" onclick="changerModalite('TD')">TD — Trav. Dirigés</div></div>
+                            <div class="col-4"><div class="modalite-btn" id="badge-tp" onclick="changerModalite('TP')">TP — Trav. Pratiques</div></div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="fst-form-label">Matière / Module</label>
+                                <select class="fst-input" id="matiereInput" th:field="*{matiere.id}" required>
+                                    <option value="">— Sélectionner —</option>
+                                    <option th:each="m : ${matieres}"
+                                            th:value="${m.id}"
+                                            th:text="${m.nom}"
+                                            th:attr="data-ens-id=${m.enseignantResponsable != null ? m.enseignantResponsable.id : ''},
+                                                     data-ens-nom=${m.enseignantResponsable != null ?
+                                                       'Pr. ' + m.enseignantResponsable.user.nom + ' ' + m.enseignantResponsable.user.prenom : ''}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- Enseignant CM -->
+                            <div class="mb-3" id="zoneEnseignantCM">
+                                <label class="fst-form-label">Enseignant responsable <span style="font-weight:400;text-transform:none;color:var(--fst-blue)">(désigné par l'administration)</span></label>
+                                <div id="enseignantCMDisplay">— Sélectionnez une matière —</div>
+                            </div>
+
+                            <!-- Enseignant TD/TP -->
+                            <div class="mb-3 d-none" id="zoneEnseignantTDTP">
+                                <label class="fst-form-label">Enseignant (TD/TP)</label>
+                                <select id="enseignantSearchSelect" class="fst-input" data-placeholder="Tapez un nom...">
+                                    <option value=""></option>
+                                    <option th:each="e : ${enseignants}" th:value="${e.id}"
+                                            th:text="${'Pr. ' + e.user.nom + ' ' + e.user.prenom}"></option>
+                                </select>
+                            </div>
+
+                            <!-- Salle avec Select2 -->
+                            <div class="mb-3">
+                                <label class="fst-form-label">Salle</label>
+                                <select id="salleInput" th:field="*{salle.id}" required style="width:100%">
+                                    <option value="">— Rechercher une salle —</option>
+                                    <option th:each="s : ${salles}" th:value="${s.id}"
+                                            th:text="${s.nom + ' (' + s.capacite + ' pl.)'}"></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <!-- Groupe CM -->
+                            <div class="mb-3" id="zoneGroupeCM">
+                                <label class="fst-form-label">Public ciblé</label>
+                                <div class="fst-alert fst-alert-success py-2 small mb-0">
+                                    <i class="bi bi-people-fill me-1"></i>
+                                    Un <strong>Cours Magistral</strong> cible toute la section du niveau.
+                                </div>
+                            </div>
+
+                            <!-- Groupe TD/TP -->
+                            <div class="mb-3 d-none" id="zoneGroupeTDTP">
+                                <label class="fst-form-label">Groupe cible (TD/TP)</label>
+                                <div class="mb-2">
+                                    <select id="niveauModalSelect" class="fst-input" data-placeholder="Choisir un niveau…">
+                                        <option value="">— Sélectionner le niveau —</option>
+                                        <option th:each="n : ${niveauxDisponibles}" th:value="${n.id}" th:text="${n.intitule}"></option>
+                                    </select>
+                                </div>
+                                <div id="groupeRadioContainer" class="d-flex flex-wrap gap-2">
+                                    <p class="text-muted small fst-italic">Sélectionnez un niveau.</p>
+                                </div>
+                            </div>
+
+                            <!-- Horaires -->
+                            <div class="fst-panel" style="border-radius:8px">
+                                <div class="fst-panel-body">
+                                    <label class="fst-form-label mb-2"><i class="bi bi-clock me-1" style="color:var(--fst-blue)"></i>Date & horaires</label>
+                                    <div class="mb-2">
+                                        <label class="fst-form-label">Date</label>
+                                        <input type="date" id="dateInput" th:field="*{date}" class="fst-input" required>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label class="fst-form-label">Début</label>
+                                            <input type="time" id="heureDebutInput" th:field="*{heureDebut}" class="fst-input" required>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="fst-form-label">Fin</label>
+                                            <input type="time" id="heureFinInput" th:field="*{heureFin}" class="fst-input" required>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="fst-btn fst-btn-outline" data-bs-dismiss="modal">Fermer</button>
+                    <a id="deleteBtn" href="#" class="fst-btn fst-btn-danger d-none"
+                       onclick="return confirm('Supprimer cette séance ?')">
+                        <i class="bi bi-trash"></i> Retirer
+                    </a>
+                    <button type="button" class="fst-btn fst-btn-primary" id="btnValiderSeance">
+                        <i class="bi bi-check2"></i> Valider
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script th:inline="javascript">
+$(document).ready(function () {
+
+    // ── Select2 filtres ──────────────────────────────────────────────
+    $('.filter-select').each(function () {
+        $(this).select2({ theme:'bootstrap-5', placeholder:$(this).data('placeholder')||'—', allowClear:true, width:'100%' });
+    });
+
+    $('#filiereSelect').on('change', function () {
+        const fid = $(this).val();
+        $('#niveauSelect').empty().append('<option value=""></option>');
+        $('#groupeSelect').empty().append('<option value=""></option>');
+        if (fid) {
+            $.get('/responsable_pedagogique/planning/api/niveaux-par-filiere', { filiereId: fid })
+                .done(ns => ns.forEach(n => $('#niveauSelect').append(`<option value="${n.id}">${n.intitule}</option>`)));
+        }
+        calendar.refetchEvents();
+    });
+
+    $('#niveauSelect').on('change', function () {
+        const nid = $(this).val();
+        $('#groupeSelect').empty().append('<option value=""></option>');
+        if (nid) {
+            $.get('/responsable_pedagogique/planning/api/groupes-par-niveau', { niveauId: nid })
+                .done(gs => gs.forEach(g => $('#groupeSelect').append(`<option value="${g.id}">${g.nom}</option>`)));
+        }
+        calendar.refetchEvents();
+    });
+
+    $('#groupeSelect, #enseignantSelect, #salleSelect').on('change', () => calendar.refetchEvents());
+    $('#btnResetFilters').on('click', function () { $('.filter-select').val(null).trigger('change'); });
+
+    // ── Select2 salle ────────────────────────────────────────────────────
+    $('#salleInput').select2({
+        theme: 'bootstrap-5', placeholder: '— Rechercher une salle —',
+        allowClear: true, width: '100%',
+        dropdownParent: $('#seanceModal')
+    }).on('change', function () { verifierConflits(); });
+
+    // ── Select2 enseignant TD/TP ─────────────────────────────────────
+    $('#enseignantSearchSelect').select2({
+        theme:'bootstrap-5', placeholder:'Tapez un nom…', allowClear:true,
+        width:'100%', dropdownParent:$('#seanceModal')
+    }).on('change', function () { $('#enseignantIdHidden').val($(this).val() || ''); verifierConflits(); });
+
+    $('#niveauModalSelect').select2({
+        theme:'bootstrap-5', placeholder:'Choisir un niveau…',
+        width:'100%', dropdownParent:$('#seanceModal')
+    }).on('change', function () { if ($(this).val()) chargerGroupesModal($(this).val()); });
+
+    // ── Matière → auto-fill enseignant CM ────────────────────────────
+    $('#matiereInput').on('change', function () {
+        const opt = $(this).find('option:selected');
+        const nom = opt.attr('data-ens-nom') || '';
+        const eid = opt.attr('data-ens-id')  || '';
+        const display = document.getElementById('enseignantCMDisplay');
+        if (nom) {
+            display.textContent = nom;
+            display.style.color = '#1E293B';
+            display.style.fontStyle = 'normal';
+            display.style.fontWeight = '600';
+        } else {
+            display.textContent = '— Aucun responsable désigné —';
+            display.style.color = '#64748B';
+            display.style.fontStyle = 'italic';
+            display.style.fontWeight = 'normal';
+        }
+        if (currentModalite === 'Cours') {
+            document.getElementById('enseignantIdHidden').value = eid;
+        }
+    });
+
+    // ── Vérification conflits AJAX ────────────────────────────────────
+    ['#dateInput','#heureDebutInput','#heureFinInput','#salleInput'].forEach(sel => {
+        document.querySelector(sel)?.addEventListener('change', verifierConflits);
+    });
+});
+
+// ── Vérification conflits en temps réel ─────────────────────────────────
+let conflitTimeout = null;
+function verifierConflits() {
+    clearTimeout(conflitTimeout);
+    conflitTimeout = setTimeout(_doVerifierConflits, 400);
+}
+
+function _doVerifierConflits() {
+    const date     = document.getElementById('dateInput')?.value;
+    const debut    = document.getElementById('heureDebutInput')?.value;
+    const fin      = document.getElementById('heureFinInput')?.value;
+    const salleId  = document.getElementById('salleInput')?.value;
+    const ensId    = document.getElementById('enseignantIdHidden')?.value;
+    const groupeId = document.getElementById('groupeIdHidden')?.value;
+    const seanceId = document.getElementById('seanceId')?.value;
+
+    if (!date || !debut || !fin) return;
+
+    const params = new URLSearchParams({ date, heureDebut: debut, heureFin: fin });
+    if (salleId)  params.append('salleId', salleId);
+    if (ensId)    params.append('enseignantId', ensId);
+    if (groupeId && groupeId !== '0') params.append('groupeId', groupeId);
+    if (seanceId) params.append('seanceId', seanceId);
+
+    fetch('/responsable_pedagogique/planning/api/verifier-conflits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params.toString()
+    })
+    .then(r => r.json())
+    .then(data => {
+        const alert = document.getElementById('conflitAlert');
+        if (!data.ok && data.message) {
+            alert.className = 'fst-alert fst-alert-danger mb-3';
+            alert.innerHTML = '<i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i><span>' + data.message + '</span>';
+            document.getElementById('btnValiderSeance').disabled = true;
+        } else if (data.avertissement) {
+            alert.className = 'fst-alert fst-alert-warning mb-3';
+            alert.innerHTML = '<i class="bi bi-exclamation-circle-fill fs-5 flex-shrink-0"></i><span>' + data.avertissement + ' <button type="button" class="btn btn-sm btn-warning ms-2" onclick="ignorerAvertissement()">Planifier quand même</button></span>';
+            document.getElementById('btnValiderSeance').disabled = true;
+        } else {
+            alert.className = 'fst-alert d-none';
+            document.getElementById('btnValiderSeance').disabled = false;
+        }
+    })
+    .catch(() => {
+        document.getElementById('conflitAlert').className = 'fst-alert d-none';
+        document.getElementById('btnValiderSeance').disabled = false;
+    });
+}
+
+// ── Toast notification drag-and-drop ─────────────────────────────────────
+function afficherToastDrag(message, type) {
+    const colors = {
+        success: { bg:'#ECFDF5', color:'#065F46', border:'#A7F3D0', icon:'bi-check-circle-fill' },
+        danger:  { bg:'#FEF2F2', color:'#991B1B', border:'#FECACA', icon:'bi-exclamation-triangle-fill' }
+    };
+    const c = colors[type] || colors.success;
+    // Utiliser le container toast existant s'il y en a un, sinon créer un temporaire
+    const container = document.getElementById('toastContainer') || document.body;
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+        position:fixed;bottom:24px;right:24px;z-index:9999;
+        background:${c.bg};color:${c.color};border:1px solid ${c.border};
+        border-radius:10px;padding:12px 18px;
+        display:flex;align-items:center;gap:10px;
+        font-size:13.5px;font-family:'Inter',sans-serif;font-weight:500;
+        box-shadow:0 4px 16px rgba(0,0,0,.12);min-width:260px;
+        animation:slideIn .2s ease;
+    `;
+    toast.innerHTML = `<i class="bi ${c.icon}" style="font-size:16px;flex-shrink:0"></i><span>${message}</span>`;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity .3s';
+        setTimeout(() => toast.remove(), 300);
+    }, 3500);
+}
+
+function ignorerAvertissement() {
+    document.getElementById('conflitAlert').className = 'fst-alert d-none';
+    document.getElementById('btnValiderSeance').disabled = false;
+}
+
+// Bouton valider → soumet le formulaire après validation
+document.getElementById('btnValiderSeance')?.addEventListener('click', function () {
+    document.getElementById('seanceForm').submit();
+});
+
+// ── Modalité ─────────────────────────────────────────────────────────────
+let currentModalite = 'Cours';
+
+function changerModalite(type) {
+    currentModalite = type;
+    document.getElementById('typeInput').value = type;
+    ['badge-cm','badge-td','badge-tp'].forEach(id => document.getElementById(id).className = 'modalite-btn');
+    if (type === 'Cours') document.getElementById('badge-cm').classList.add('active-cm');
+    if (type === 'TD')    document.getElementById('badge-td').classList.add('active-td');
+    if (type === 'TP')    document.getElementById('badge-tp').classList.add('active-tp');
+
+    const isCM = (type === 'Cours');
+    document.getElementById('zoneEnseignantCM').classList.toggle('d-none', !isCM);
+    document.getElementById('zoneEnseignantTDTP').classList.toggle('d-none', isCM);
+    document.getElementById('zoneGroupeCM').classList.toggle('d-none', !isCM);
+    document.getElementById('zoneGroupeTDTP').classList.toggle('d-none', isCM);
+
+    if (isCM) {
+        const opt = document.querySelector('#matiereInput option:checked');
+        if (opt) document.getElementById('enseignantIdHidden').value = opt.getAttribute('data-ens-id') || '';
+        document.getElementById('groupeIdHidden').value = '0';
+    } else {
+        document.getElementById('enseignantIdHidden').value = '';
+        document.getElementById('groupeIdHidden').value = '';
+        const nid = document.getElementById('niveauModalSelect')?.value;
+        if (nid) chargerGroupesModal(nid);
+    }
+}
+
+function chargerGroupesModal(niveauId) {
+    const container = document.getElementById('groupeRadioContainer');
+    container.innerHTML = '<p class="text-muted small fst-italic">Chargement…</p>';
+    fetch('/responsable_pedagogique/planning/api/groupes-par-niveau?niveauId=' + niveauId)
+        .then(r => r.json())
+        .then(groupes => {
+            const filtered = groupes.filter(g => !g.nom.toLowerCase().includes('section entière'));
+            if (!filtered.length) { container.innerHTML = '<p class="text-danger small">Aucun groupe.</p>'; return; }
+            container.innerHTML = filtered.map((g, i) => `
+                <div class="groupe-radio-item">
+                    <input type="radio" name="groupeRadioModal" id="grm_${g.id}" value="${g.id}"
+                           ${i===0?'checked':''}
+                           onchange="document.getElementById('groupeIdHidden').value=this.value;verifierConflits()">
+                    <label for="grm_${g.id}">${g.nom}</label>
+                </div>`).join('');
+            document.getElementById('groupeIdHidden').value = filtered[0].id;
+        });
+}
+
+function ouvrirModalAjout() {
+    document.getElementById('seanceForm').reset();
+    document.getElementById('seanceId').value = '';
+    document.getElementById('enseignantIdHidden').value = '';
+    document.getElementById('groupeIdHidden').value = '0';
+    document.getElementById('deleteBtn').classList.add('d-none');
+    document.getElementById('conflitAlert').className = 'fst-alert d-none';
+    document.getElementById('btnValiderSeance').disabled = false;
+    changerModalite('Cours');
+    new bootstrap.Modal(document.getElementById('seanceModal')).show();
+}
+
+// ── FullCalendar ──────────────────────────────────────────────────────────
+var calendar;
+document.addEventListener('DOMContentLoaded', function () {
+    calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+        initialView: 'timeGridWeek',
+        slotMinTime: '08:00:00',
+        slotMaxTime: '18:30:00',
+        locale: 'fr',
+        weekends: false,
+        headerToolbar: { left:'prev,next today', center:'title', right:'dayGridMonth,timeGridWeek,timeGridDay' },
+        selectable: true,
+        editable: true,   // ← drag-and-drop activé
+        contentHeight: 'auto',
+
+        events: function (info, successCallback, failureCallback) {
+            fetch('/api/seances/events').then(r => r.json()).then(data => {
+                const sF = $('#filiereSelect').val()    || '';
+                const sN = $('#niveauSelect').val()     || '';
+                const sG = $('#groupeSelect').val()     || '';
+                const sE = $('#enseignantSelect').val() || '';
+                const sS = $('#salleSelect').val()      || '';
+
+                successCallback(data
+                    .filter(ev => {
+                        const p = ev.extendedProps || {};
+                        return (!sF || String(p.filiereId)    === sF)
+                            && (!sN || String(p.niveauId)     === sN)
+                            && (!sG || String(p.groupeId)     === sG)
+                            && (!sE || String(p.enseignantId) === sE)
+                            && (!sS || String(p.salleId)      === sS);
+                    })
+                    .map(ev => {
+                        const p = ev.extendedProps || {};
+                        // ── Affichage enrichi : horaire + matière + niveau + groupe + salle + prof
+                        const debut = ev.start ? new Date(ev.start).toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'}) : '';
+                        const fin   = ev.end   ? new Date(ev.end).toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'}) : '';
+                        // Pour CM : afficher le nom du niveau (jamais "Section Entière")
+                        // Pour TD/TP : afficher le nom du groupe
+                        const isCM = (p.type === 'Cours' || p.type === 'CM');
+                        const publicCible = isCM
+                            ? (p.niveauNom || '')
+                            : (p.groupeNom && !p.groupeNom.toLowerCase().includes('section')
+                               ? p.groupeNom : (p.niveauNom || ''));
+
+                        const salle = p.salleNom ? '\n📍 ' + p.salleNom : '';
+                        const prof  = p.enseignantNom ? '\n👤 ' + p.enseignantNom : '';
+
+                        const title = (p.matiereNom || ev.title || '')
+                            + (publicCible ? '\n' + publicCible : '')
+                            + salle
+                            + prof;
+
+                        const colors = { 'Cours': '#2563EB', 'TD': '#D97706', 'TP': '#059669' };
+                        const bg = colors[p.type] || '#2563EB';
+
+                        return {
+                            id: ev.id, title: title,
+                            start: ev.start, end: ev.end,
+                            backgroundColor: bg, borderColor: bg,
+                            textColor: '#fff',
+                            extendedProps: p
+                        };
+                    })
+                );
+            }).catch(failureCallback);
+        },
+
+        dateClick: function (info) {
+            ouvrirModalAjout();
+            document.getElementById('dateInput').value = info.dateStr.split('T')[0];
+            if (info.dateStr.includes('T'))
+                document.getElementById('heureDebutInput').value = info.dateStr.split('T')[1].substring(0,5);
+        },
+
+        // ── Drag-and-drop : déplacer un événement ──────────────────────────
+        eventDrop: function (info) {
+            const id     = info.event.id;
+            const start  = info.event.startStr;   // ex: "2026-06-15T10:00:00"
+            const end    = info.event.endStr;
+
+            const newDate      = start.split('T')[0];
+            const newHeureDebut = start.split('T')[1]?.substring(0, 5);
+            const newHeureFin   = end.split('T')[1]?.substring(0, 5);
+
+            fetch('/api/seances/' + id + '/move', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    date:       newDate,
+                    heureDebut: newHeureDebut,
+                    heureFin:   newHeureFin
+                })
+            })
+            .then(r => {
+                if (!r.ok) {
+                    return r.text().then(msg => {
+                        // Annuler le déplacement si conflit détecté
+                        info.revert();
+                        afficherToastDrag('❌ ' + msg, 'danger');
+                    });
+                } else {
+                    afficherToastDrag('✅ Séance déplacée avec succès.', 'success');
+                }
+            })
+            .catch(() => {
+                info.revert();
+                afficherToastDrag('❌ Erreur réseau — déplacement annulé.', 'danger');
+            });
+        },
+
+        // ── Redimensionner : changer l'heure de fin ──────────────────────────
+        eventResize: function (info) {
+            const id    = info.event.id;
+            const start = info.event.startStr;
+            const end   = info.event.endStr;
+
+            const newHeureFin = end.split('T')[1]?.substring(0, 5);
+
+            fetch('/api/seances/' + id + '/move', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    date:       start.split('T')[0],
+                    heureDebut: start.split('T')[1]?.substring(0, 5),
+                    heureFin:   newHeureFin
+                })
+            })
+            .then(r => {
+                if (!r.ok) {
+                    return r.text().then(msg => {
+                        info.revert();
+                        afficherToastDrag('❌ ' + msg, 'danger');
+                    });
+                } else {
+                    afficherToastDrag('✅ Durée de la séance modifiée.', 'success');
+                }
+            })
+            .catch(() => {
+                info.revert();
+                afficherToastDrag('❌ Erreur réseau — modification annulée.', 'danger');
+            });
+        },
+
+        eventClick: function (info) {
+            const props = info.event.extendedProps || {};
+            document.getElementById('seanceId').value   = info.event.id;
+            document.getElementById('typeInput').value  = props.type || 'Cours';
+            document.getElementById('matiereInput').value = props.matiereId || '';
+            document.getElementById('salleInput').value  = props.salleId || '';
+            document.getElementById('enseignantIdHidden').value = props.enseignantId || '';
+            document.getElementById('groupeIdHidden').value    = props.groupeId || '0';
+            changerModalite(props.type || 'Cours');
+            const start = info.event.startStr, end = info.event.endStr;
+            document.getElementById('dateInput').value       = start.split('T')[0];
+            document.getElementById('heureDebutInput').value = start.split('T')[1]?.substring(0,5) || '';
+            document.getElementById('heureFinInput').value   = end.split('T')[1]?.substring(0,5) || '';
+            const del = document.getElementById('deleteBtn');
+            del.classList.remove('d-none');
+            del.setAttribute('href', '/responsable_pedagogique/planning/delete/' + info.event.id);
+            document.getElementById('conflitAlert').className = 'fst-alert d-none';
+            document.getElementById('btnValiderSeance').disabled = false;
+            new bootstrap.Modal(document.getElementById('seanceModal')).show();
+        }
+    });
+    calendar.render();
+
+    // ── Sélecteur de date : aller directement à la semaine choisie ────────
+    const datePicker = document.getElementById('datePickerSemaine');
+    if (datePicker) {
+        // Initialiser avec la date du jour
+        datePicker.value = new Date().toISOString().split('T')[0];
+
+        datePicker.addEventListener('change', function () {
+            if (this.value) {
+                calendar.gotoDate(this.value);
+            }
+        });
+    }
+});
+</script>
+</body>
+</html>

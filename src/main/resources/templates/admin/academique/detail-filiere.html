@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${filiere.nom} + ' — Détail filière'">Filière — FST Settat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink:#0d1117; --surface:#f6f8fa; --card-bg:#ffffff; --border:#d0d7de;
+            --accent:#1a56db; --accent-lt:#e8f0fe;
+            --green:#1a7f37; --green-lt:#dafbe1;
+            --amber:#9a6700; --amber-lt:#fdf8e1;
+            --red:#cf222e;   --red-lt:#ffebe9;
+            --muted:#57606a; --radius:12px;
+        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Sora',sans-serif;background:var(--surface);color:var(--ink);min-height:100vh}
+
+        .topbar{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;position:sticky;top:0;z-index:100;border-bottom:1px solid #30363d}
+        .topbar-brand{font-weight:700;font-size:15px;letter-spacing:.5px}
+        .breadcrumb-nav{display:flex;align-items:center;gap:8px;font-size:13px}
+        .breadcrumb-nav a{color:rgba(255,255,255,.55);text-decoration:none;transition:color .15s}
+        .breadcrumb-nav a:hover{color:#fff}
+        .breadcrumb-nav .sep{opacity:.3}
+        .breadcrumb-nav .current{color:rgba(255,255,255,.9)}
+
+        .page{max-width:1000px;margin:0 auto;padding:36px 24px 80px}
+
+        .filiere-hero{background:linear-gradient(135deg,#0d1117,#1a2332);border-radius:var(--radius);padding:32px;color:#fff;margin-bottom:28px;display:flex;gap:24px;position:relative;overflow:hidden}
+        .filiere-hero::before{content:'';position:absolute;right:-60px;bottom:-60px;width:250px;height:250px;border-radius:50%;background:rgba(26,86,219,.18)}
+        .hero-icon{width:64px;height:64px;background:rgba(255,255,255,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+        .hero-info{flex:1}
+        .hero-code{font-family:'DM Mono',monospace;font-size:12px;background:rgba(255,255,255,.15);padding:3px 10px;border-radius:4px;display:inline-block;margin-bottom:8px}
+        .hero-name{font-size:26px;font-weight:700;line-height:1.2}
+        .hero-year{opacity:.55;font-size:14px;margin-top:6px}
+        .hero-stats{display:flex;gap:20px;margin-top:20px}
+        .hstat{text-align:center}
+        .hstat-val{font-size:24px;font-weight:700}
+        .hstat-lbl{font-size:11px;opacity:.5;text-transform:uppercase;letter-spacing:.5px}
+        .hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+        .btn-hero{font-size:12px;padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:5px;transition:opacity .15s}
+        .btn-hero:hover{opacity:.85}
+        .btn-hero-edit{background:rgba(255,255,255,.15);color:#fff}
+        .btn-hero-del{background:rgba(207,34,46,.35);color:#fff}
+
+        .resp-block{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;gap:16px}
+        .resp-left{display:flex;align-items:center;gap:14px}
+        .resp-avatar-lg{width:48px;height:48px;background:var(--green-lt);color:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+        .resp-avatar-lg.none{background:var(--surface);color:var(--muted);border:2px dashed var(--border)}
+        .resp-label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:600;margin-bottom:3px}
+        .resp-fullname{font-size:15px;font-weight:700}
+        .resp-role{font-size:12px;color:var(--muted)}
+
+        .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+        .section-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+
+        .niveau-block{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
+        .niveau-header{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;transition:background .15s}
+        .niveau-header:hover{background:var(--surface)}
+        .niveau-left{display:flex;align-items:center;gap:12px}
+        .niveau-badge{width:36px;height:36px;background:var(--accent-lt);color:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:13px;font-weight:700;flex-shrink:0}
+        .niveau-title{font-size:15px;font-weight:700}
+        .niveau-meta{font-size:12px;color:var(--muted);margin-top:2px}
+        .niveau-chips{display:flex;gap:8px;align-items:center}
+        .niveau-actions{display:flex;gap:6px;align-items:center}
+        .chip-sm{font-size:11px;padding:3px 9px;border-radius:12px;font-weight:500}
+        .chip-sm.blue{background:var(--accent-lt);color:var(--accent)}
+        .chip-sm.green{background:var(--green-lt);color:var(--green)}
+        .chevron{transition:transform .25s;font-size:13px;color:var(--muted)}
+        .chevron.open{transform:rotate(90deg)}
+
+        .niveau-body{display:none;border-top:1px solid var(--border)}
+        .niveau-body.open{display:block}
+
+        .profs-strip{background:var(--surface);padding:14px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+        .profs-strip-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+        .prof-tag{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+        .prof-dot{width:6px;height:6px;background:var(--green);border-radius:50%}
+
+        .export-strip{background:var(--accent-lt);padding:10px 22px;border-bottom:1px solid #c3d9ff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+        .export-strip span{font-size:12px;color:var(--accent);font-weight:600}
+        .btn-export{font-size:12px;padding:5px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--card-bg);color:var(--accent);cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:background .15s}
+        .btn-export:hover{background:var(--accent);color:#fff}
+
+        .matieres-table{width:100%;border-collapse:collapse}
+        .matieres-table th{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:600;padding:12px 22px;text-align:left;background:var(--surface);border-bottom:1px solid var(--border)}
+        .matieres-table td{padding:12px 22px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+        .matieres-table tr:last-child td{border-bottom:none}
+        .matieres-table tr:hover td{background:#fafbfc}
+        .mat-name{font-weight:600;font-size:14px}
+        .mat-code{font-family:'DM Mono',monospace;font-size:11px;background:var(--surface);border:1px solid var(--border);padding:2px 7px;border-radius:4px;color:var(--muted);display:inline-block;margin-top:3px}
+        .semestre-tag{background:var(--amber-lt);color:var(--amber);padding:3px 9px;border-radius:12px;font-size:11px;font-weight:600;font-family:'DM Mono',monospace}
+        .prof-cell{display:flex;align-items:center;gap:8px}
+        .prof-mini-av{width:28px;height:28px;background:var(--accent-lt);color:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+        .prof-mini-av.unassigned{background:var(--surface);color:var(--muted);border:1px dashed var(--border)}
+        .prof-mini-name{font-weight:600}
+        .prof-mini-none{color:var(--muted);font-style:italic;font-size:12px}
+        .vh-badge{font-family:'DM Mono',monospace;font-size:12px;background:var(--surface);border:1px solid var(--border);padding:3px 9px;border-radius:6px;color:var(--ink)}
+
+        .btn-retirer{background:transparent;border:1px solid var(--border);color:var(--red);padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+        .btn-retirer:hover{background:var(--red-lt);border-color:#f5c2c7}
+        .btn-edit-sm{background:transparent;border:1px solid var(--border);color:var(--accent);padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+        .btn-edit-sm:hover{background:var(--accent-lt)}
+        .btn-del-sm{background:transparent;border:1px solid var(--border);color:var(--red);padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s}
+        .btn-del-sm:hover{background:var(--red-lt)}
+        .action-group{display:flex;gap:4px}
+
+        .flash-success{background:var(--green-lt);border:1px solid #82cfaa;color:var(--green);border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:24px;font-size:14px}
+        .flash-error{background:var(--red-lt);border:1px solid #f5a9a9;color:var(--red);border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:24px;font-size:14px}
+        .empty-cell{color:var(--muted);font-style:italic;font-size:12px;text-align:center;padding:24px}
+    </style>
+</head>
+<body>
+
+<nav class="topbar">
+    <div class="topbar-brand">🎓 <strong>FST SETTAT</strong></div>
+    <div class="breadcrumb-nav">
+        <a th:href="@{/admin/dashboard}">Tableau de bord</a>
+        <span class="sep">/</span>
+        <a th:href="@{/admin/academique/vue-ensemble}">Vue académique</a>
+        <span class="sep">/</span>
+        <span class="current" th:text="${filiere.nom}">Filière</span>
+    </div>
+</nav>
+
+<div class="page">
+
+    <div th:if="${success}" class="flash-success">✅ <span th:text="${success}"></span></div>
+    <div th:if="${error}"   class="flash-error">⚠️ <span th:text="${error}"></span></div>
+
+    <!-- Hero filière — sans anneeActive -->
+    <div class="filiere-hero">
+        <div class="hero-icon">📚</div>
+        <div class="hero-info">
+            <span class="hero-code" th:text="${filiere.code}">GI</span>
+            <div class="hero-name" th:text="${filiere.nom}">Génie Informatique</div>
+            <div class="hero-year">Structure pédagogique de la filière</div>
+            <div class="hero-stats">
+                <div class="hstat">
+                    <div class="hstat-val" th:text="${niveauxData.size()}">0</div>
+                    <div class="hstat-lbl">Niveaux</div>
+                </div>
+            </div>
+            <div class="hero-actions">
+                <button type="button" class="btn-hero btn-hero-edit"
+                        th:data-id="${filiere.id}"
+                        th:data-nom="${filiere.nom}"
+                        th:data-code="${filiere.code}"
+                        onclick="ouvrirModaleFiliere(this)">
+                    ✏️ Modifier la filière
+                </button>
+                <button type="button" class="btn-hero btn-hero-del"
+                        data-action="del-filiere"
+                        th:data-id="${filiere.id}"
+                        th:data-nom="${filiere.nom}"
+                        th:data-code="${filiere.code}"
+                        onclick="confirmerAction(this)">
+                    🗑 Supprimer la filière
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Responsable pédagogique -->
+    <div class="section-header">
+        <div class="section-title">👤 Responsable pédagogique</div>
+    </div>
+    <div class="resp-block">
+        <div class="resp-left">
+            <div th:if="${responsable != null}" class="resp-avatar-lg"
+                 th:text="${#strings.substring(responsable.prenom,0,1) + #strings.substring(responsable.nom,0,1)}">AB</div>
+            <div th:if="${responsable == null}" class="resp-avatar-lg none">?</div>
+            <div>
+                <div class="resp-label">Responsable de filière</div>
+                <div th:if="${responsable != null}" class="resp-fullname"
+                     th:text="${responsable.prenom + ' ' + responsable.nom}">Jean Dupont</div>
+                <div th:if="${responsable != null}" class="resp-role">Responsable Pédagogique</div>
+                <div th:if="${responsable == null}" class="resp-fullname"
+                     style="color:var(--muted);font-style:italic;">Aucun responsable assigné</div>
+            </div>
+        </div>
+        <div th:if="${responsable != null}">
+            <button type="button" class="btn-retirer"
+                    data-action="ret-resp"
+                    th:data-filiere-id="${filiere.id}"
+                    th:data-responsable-nom="|${responsable.prenom} ${responsable.nom}|"
+                    onclick="confirmerAction(this)">
+                ✕ Retirer la responsabilité
+            </button>
+        </div>
+    </div>
+
+    <!-- Niveaux, Matières & Enseignants -->
+    <div class="section-header" style="margin-top:8px">
+        <div class="section-title">📋 Niveaux, Matières &amp; Enseignants</div>
+    </div>
+
+    <div th:if="${niveauxData.empty}" style="text-align:center;padding:40px;color:var(--muted)">
+        <div style="font-size:40px;margin-bottom:12px">📭</div>
+        <p>Aucun niveau configuré pour cette filière.</p>
+    </div>
+
+    <div th:each="nd, nStat : ${niveauxData}" class="niveau-block">
+
+        <div class="niveau-header" th:onclick="'toggleNiveau(' + ${nStat.index} + ')'">
+            <div class="niveau-left">
+                <div class="niveau-badge"
+                     th:text="${#strings.substring(nd.niveau.intitule,0,2).toUpperCase()}">D1</div>
+                <div>
+                    <div class="niveau-title" th:text="${nd.niveau.intitule}">DEUST 1</div>
+                    <div class="niveau-meta"
+                         th:text="${nd.matieres.size()} + ' matière' + (${nd.matieres.size()} != 1 ? 's' : '')
+                                   + '  ·  ' + ${nd.profs.size()} + ' enseignant' + (${nd.profs.size()} != 1 ? 's' : '')">
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+                <div class="niveau-actions" onclick="event.stopPropagation()">
+                    <button class="btn-edit-sm" type="button"
+                            th:data-niveau-id="${nd.niveau.id}"
+                            th:data-niveau-intitule="${nd.niveau.intitule}"
+                            th:data-filiere-id="${filiere.id}"
+                            onclick="ouvrirModaleNiveau(this)">✏️</button>
+                    <button class="btn-del-sm" type="button"
+                            th:data-action="del-niveau"
+                            th:data-niveau-id="${nd.niveau.id}"
+                            th:data-filiere-id="${filiere.id}"
+                            th:data-libelle="|le niveau ${nd.niveau.intitule}|"
+                            onclick="confirmerAction(this)">🗑</button>
+                </div>
+                <div class="niveau-chips">
+                    <span class="chip-sm blue" th:text="${nd.matieres.size()} + ' cours'">6</span>
+                    <span class="chip-sm green" th:text="${nd.profs.size()} + ' profs'">4</span>
+                </div>
+                <span class="chevron" th:id="'chev-' + ${nStat.index}">▶</span>
+            </div>
+        </div>
+
+        <div class="niveau-body" th:id="'body-' + ${nStat.index}">
+
+            <div class="export-strip">
+                <span>📥 Exporter la liste des étudiants inscrits à ce niveau</span>
+                <div style="display:flex;gap:8px">
+                    <a class="btn-export"
+                       th:href="@{/admin/export/etudiants(niveauId=${nd.niveau.id},filiereId=${filiere.id},format='html')}">
+                        🖨️ HTML / PDF
+                    </a>
+                    <a class="btn-export"
+                       th:href="@{/admin/export/etudiants(niveauId=${nd.niveau.id},filiereId=${filiere.id},format='csv')}">
+                        📊 CSV (Excel)
+                    </a>
+                </div>
+            </div>
+
+            <!-- Profs du niveau -->
+            <div class="profs-strip" th:if="${!nd.profs.empty}">
+                <span class="profs-strip-label">Enseignants :</span>
+                <span th:each="prof : ${nd.profs}" class="prof-tag">
+                    <span class="prof-dot"></span>
+                    <span th:text="${prof.user.prenom + ' ' + prof.user.nom}"></span>
+                </span>
+            </div>
+            <div class="profs-strip" th:if="${nd.profs.empty}"
+                 style="color:var(--muted);font-style:italic;font-size:13px">
+                Aucun enseignant affecté à ce niveau
+            </div>
+
+            <!-- Table matières -->
+            <table class="matieres-table">
+                <thead>
+                    <tr>
+                        <th>Matière</th>
+                        <th>Semestre</th>
+                        <th>Vol. horaire</th>
+                        <th>Enseignant</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${nd.matieres.empty}">
+                        <td colspan="5" class="empty-cell">Aucune matière dans ce niveau</td>
+                    </tr>
+                    <tr th:each="md : ${nd.matieres}">
+                        <td>
+                            <div class="mat-name" th:text="${md.matiere.nom}">Algorithmique</div>
+                            <div class="mat-code" th:text="${md.matiere.code}">ALG01</div>
+                        </td>
+                        <td>
+                            <span class="semestre-tag" th:text="${md.matiere.semestre}">S1</span>
+                        </td>
+                        <td>
+                            <span class="vh-badge"
+                                  th:if="${md.matiere.volumeHoraire != null and md.matiere.volumeHoraire > 0}"
+                                  th:text="${md.matiere.volumeHoraire} + 'h'">30h</span>
+                            <span th:if="${md.matiere.volumeHoraire == null or md.matiere.volumeHoraire == 0}"
+                                  style="color:var(--muted);font-size:12px">—</span>
+                        </td>
+                        <td>
+                            <!--
+                                P2 FIX : md.enseignant est l'User de l'enseignant responsable
+                                (plus de md.affectation — la table Affectation est supprimée)
+                            -->
+                            <div th:if="${md.enseignant != null}" class="prof-cell">
+                                <div class="prof-mini-av"
+                                     th:text="${#strings.substring(md.enseignant.prenom,0,1)
+                                               + #strings.substring(md.enseignant.nom,0,1)}">JD</div>
+                                <div class="prof-mini-name"
+                                     th:text="${md.enseignant.prenom + ' ' + md.enseignant.nom}"></div>
+                            </div>
+                            <div th:if="${md.enseignant == null}" class="prof-cell">
+                                <div class="prof-mini-av unassigned">—</div>
+                                <span class="prof-mini-none">Non affecté</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <button class="btn-edit-sm" type="button"
+                                        th:data-id="${md.matiere.id}"
+                                        th:data-nom="${md.matiere.nom}"
+                                        th:data-code="${md.matiere.code}"
+                                        th:data-semestre="${md.matiere.semestre}"
+                                        th:data-volume="${md.matiere.volumeHoraire}"
+                                        th:data-filiere-id="${filiere.id}"
+                                        onclick="ouvrirModaleMatiere(this)">✏️</button>
+
+                                <button class="btn-del-sm" type="button"
+                                        th:data-action="del-matiere"
+                                        th:data-id="${md.matiere.id}"
+                                        th:data-filiere-id="${filiere.id}"
+                                        th:data-libelle="|la matière ${md.matiere.nom}|"
+                                        onclick="confirmerAction(this)">🗑</button>
+
+                                <!--
+                                    P2 FIX : on vérifie md.enseignant (pas md.affectation)
+                                    L'action pointe vers /admin/academique/affectation/retirer
+                                    avec matiereId (AdminController.retirerAffectation)
+                                -->
+                                <button th:if="${md.enseignant != null}"
+                                        class="btn-retirer" type="button"
+                                        th:data-action="ret-aff"
+                                        th:data-id="${md.matiere.id}"
+                                        th:data-filiere-id="${filiere.id}"
+                                        th:data-libelle="|l'affectation de ${md.enseignant.prenom} ${md.enseignant.nom} sur ${md.matiere.nom}|"
+                                        onclick="confirmerAction(this)">
+                                    ✕ Retirer prof
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modale Confirmation -->
+<div class="modal fade" id="modalConfirm" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title" style="font-family:'Sora',sans-serif;font-weight:700">Confirmer l'action</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalConfirmText" style="padding:20px 24px;font-size:14px">Êtes-vous sûr ?</div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                <form id="formConfirm" method="post" style="margin:0">
+                    <input type="hidden" name="matiereId" id="confirmMatiereId">
+                    <input type="hidden" name="filiereId" id="confirmFiliereId">
+                    <button type="submit" class="btn btn-danger btn-sm">Confirmer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modale Modifier Filière -->
+<div class="modal fade" id="modalFiliere" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="font-family:'Sora',sans-serif;font-weight:700">✏️ Modifier la filière</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formFiliere" method="post">
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label fw-bold">Nom</label>
+                        <input type="text" name="nom" id="inp_filiere_nom" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-bold">Code</label>
+                        <input type="text" name="code" id="inp_filiere_code" class="form-control" required></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modale Modifier Niveau -->
+<div class="modal fade" id="modalNiveau" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="font-family:'Sora',sans-serif;font-weight:700">✏️ Modifier le niveau</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formNiveau" method="post">
+                <input type="hidden" name="filiereId" id="inp_niveau_filiereId">
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label fw-bold">Intitulé</label>
+                        <input type="text" name="intitule" id="inp_niveau_intitule" class="form-control" required></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modale Modifier Matière -->
+<div class="modal fade" id="modalMatiere" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="font-family:'Sora',sans-serif;font-weight:700">✏️ Modifier la matière</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formMatiere" method="post">
+                <input type="hidden" name="filiereId" id="inp_mat_filiereId">
+                <div class="modal-body">
+                    <div class="row g-2">
+                        <div class="col-8"><label class="form-label fw-bold">Nom</label>
+                            <input type="text" name="nom" id="inp_mat_nom" class="form-control" required></div>
+                        <div class="col-4"><label class="form-label fw-bold">Code</label>
+                            <input type="text" name="code" id="inp_mat_code" class="form-control" required></div>
+                        <div class="col-6"><label class="form-label fw-bold">Semestre</label>
+                            <input type="text" name="semestre" id="inp_mat_semestre" class="form-control" required></div>
+                        <div class="col-6"><label class="form-label fw-bold">Volume horaire (h)</label>
+                            <input type="number" name="volumeHoraire" id="inp_mat_vh" class="form-control" min="0"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function toggleNiveau(idx) {
+        const body = document.getElementById('body-' + idx);
+        const chev = document.getElementById('chev-' + idx);
+        body.classList.toggle('open');
+        chev.classList.toggle('open', body.classList.contains('open'));
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const b = document.getElementById('body-0');
+        const c = document.getElementById('chev-0');
+        if (b) b.classList.add('open');
+        if (c) c.classList.add('open');
+    });
+
+    function confirmerAction(btn) {
+        const type        = btn.dataset.action;
+        const itemId      = btn.dataset.id || btn.dataset.niveauId || btn.dataset.filiereId;
+        const filiereId   = btn.dataset.filiereId;
+        const description = btn.dataset.libelle || btn.dataset.responsableNom || '?';
+
+        document.getElementById('modalConfirmText').textContent =
+            'Voulez-vous vraiment supprimer/retirer ' + description + ' ?';
+        document.getElementById('confirmFiliereId').value = filiereId || '';
+        document.getElementById('confirmMatiereId').value = itemId   || '';
+
+        const form = document.getElementById('formConfirm');
+        if      (type === 'ret-resp')    form.action = '/admin/academique/responsabilite/retirer/' + filiereId;
+        else if (type === 'ret-aff')     form.action = '/admin/academique/affectation/retirer';
+        else if (type === 'del-filiere') form.action = '/admin/parametrage/filiere/delete/'        + itemId;
+        else if (type === 'del-niveau')  form.action = '/admin/parametrage/niveau/delete/'         + (btn.dataset.niveauId || itemId);
+        else if (type === 'del-matiere') form.action = '/admin/parametrage/matiere/delete/'        + itemId;
+
+        new bootstrap.Modal(document.getElementById('modalConfirm')).show();
+    }
+
+    function ouvrirModaleFiliere(btn) {
+        document.getElementById('formFiliere').action     = '/admin/parametrage/filiere/update/' + btn.dataset.id;
+        document.getElementById('inp_filiere_nom').value  = btn.dataset.nom;
+        document.getElementById('inp_filiere_code').value = btn.dataset.code;
+        new bootstrap.Modal(document.getElementById('modalFiliere')).show();
+    }
+
+    function ouvrirModaleNiveau(btn) {
+        document.getElementById('formNiveau').action          = '/admin/parametrage/niveau/update/' + btn.dataset.niveauId;
+        document.getElementById('inp_niveau_intitule').value  = btn.dataset.niveauIntitule;
+        document.getElementById('inp_niveau_filiereId').value = btn.dataset.filiereId;
+        new bootstrap.Modal(document.getElementById('modalNiveau')).show();
+    }
+
+    function ouvrirModaleMatiere(btn) {
+        document.getElementById('formMatiere').action     = '/admin/parametrage/matiere/update/' + btn.dataset.id;
+        document.getElementById('inp_mat_nom').value      = btn.dataset.nom;
+        document.getElementById('inp_mat_code').value     = btn.dataset.code;
+        document.getElementById('inp_mat_semestre').value = btn.dataset.semestre;
+        document.getElementById('inp_mat_vh').value       = btn.dataset.volume;
+        document.getElementById('inp_mat_filiereId').value= btn.dataset.filiereId;
+        new bootstrap.Modal(document.getElementById('modalMatiere')).show();
+    }
+</script>
+</body>
+</html>

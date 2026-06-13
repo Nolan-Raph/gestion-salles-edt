@@ -1,0 +1,360 @@
+<div th:fragment="header" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<style>
+:root {
+    --fst-navy:    #1B3A6B;
+    --fst-blue:    #2563EB;
+    --fst-blue-lt: #EFF4FF;
+    --fst-amber:   #F59E0B;
+    --fst-surface: #F8FAFF;
+    --fst-border:  #E2E8F4;
+    --fst-muted:   #64748B;
+    --fst-text:    #1E293B;
+}
+.fst-nav {
+    background: var(--fst-navy);
+    height: 58px;
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    box-shadow: 0 2px 12px rgba(27,58,107,.2);
+    gap: 0;
+}
+.fst-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    flex-shrink: 0;
+    margin-right: 28px;
+}
+.fst-nav-brand-icon {
+    width: 34px; height: 34px;
+    background: var(--fst-blue);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+}
+.fst-nav-brand-name {
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: .3px;
+}
+.fst-nav-brand-name span {
+    font-weight: 300;
+    opacity: .5;
+    margin-left: 4px;
+}
+.fst-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 1;
+}
+.fst-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    color: rgba(255,255,255,.65);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    transition: all .15s;
+    white-space: nowrap;
+}
+.fst-nav-link i { font-size: 14px; }
+.fst-nav-link:hover { color: #fff; background: rgba(255,255,255,.1); }
+.fst-nav-link.active { color: #fff; background: rgba(37,99,235,.3); }
+
+.fst-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+/* Cloche notifications */
+.notif-btn {
+    position: relative;
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,.1);
+    border-radius: 9px;
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,.8);
+    cursor: pointer;
+    transition: all .15s;
+    font-size: 16px;
+}
+.notif-btn:hover { background: rgba(255,255,255,.18); color: #fff; }
+.notif-badge {
+    position: absolute;
+    top: -4px; right: -4px;
+    min-width: 18px; height: 18px;
+    background: #EF4444;
+    border-radius: 9px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 4px;
+    border: 2px solid var(--fst-navy);
+}
+
+/* Dropdown notifications */
+.notif-dropdown {
+    width: 380px;
+    background: #fff;
+    border: 1px solid var(--fst-border);
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(27,58,107,.15);
+    overflow: hidden;
+}
+.notif-dropdown-header {
+    background: var(--fst-navy);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.notif-dropdown-header span { color: #fff; font-weight: 600; font-size: 13.5px; }
+.notif-count-badge {
+    background: var(--fst-blue);
+    color: #fff;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+}
+.notif-item {
+    padding: 14px 18px;
+    border-bottom: 1px solid #F1F5F9;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    text-decoration: none;
+    color: inherit;
+    transition: background .15s;
+}
+.notif-item:hover { background: var(--fst-surface); }
+.notif-item:last-child { border-bottom: none; }
+.notif-icon {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+.notif-icon.warning { background: #FFFBEB; color: #D97706; }
+.notif-icon.success { background: #ECFDF5; color: #059669; }
+.notif-icon.danger  { background: #FEF2F2; color: #DC2626; }
+.notif-content-title { font-size: 13px; font-weight: 600; color: var(--fst-text); }
+.notif-content-msg   { font-size: 12px; color: var(--fst-muted); margin-top: 2px; }
+.notif-content-time  { font-size: 11px; color: #94A3B8; margin-top: 4px; }
+.notif-empty-state {
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--fst-muted);
+    font-size: 13px;
+}
+.notif-empty-state i { font-size: 28px; display: block; margin-bottom: 8px; opacity: .4; }
+
+/* Bouton déconnexion */
+.fst-btn-logout {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: rgba(239,68,68,.15);
+    color: #FCA5A5;
+    border: 1px solid rgba(239,68,68,.25);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    transition: all .15s;
+    cursor: pointer;
+}
+.fst-btn-logout:hover { background: rgba(239,68,68,.25); color: #fff; }
+
+/* Toggler mobile */
+.fst-nav-toggler {
+    display: none;
+    background: rgba(255,255,255,.1);
+    border: none;
+    border-radius: 8px;
+    width: 36px; height: 36px;
+    color: #fff;
+    font-size: 18px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+@media (max-width: 1024px) {
+    .fst-nav-links { display: none; }
+    .fst-nav-toggler { display: flex; }
+    .fst-nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 58px; left: 0; right: 0;
+        background: var(--fst-navy);
+        padding: 8px 16px 16px;
+        gap: 4px;
+        z-index: 199;
+        border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+}
+</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<nav class="fst-nav">
+    <!-- Brand -->
+    <a class="fst-nav-brand"
+       th:href="${#authorization.expression('hasAuthority(''ROLE_RESPONSABLE_PEDAGOGIQUE'')')} ? @{/responsable_pedagogique/dashboard} :
+               (${#authorization.expression('hasAuthority(''ROLE_ADMIN'')')} ? @{/admin/dashboard} :
+               (${#authorization.expression('hasAuthority(''ROLE_ENSEIGNANT'')')} ? @{/enseignant/mon-planning} : '/'))">
+        <div class="fst-nav-brand-icon">🎓</div>
+        <div class="fst-nav-brand-name">FST Settat <span>| EDT</span></div>
+    </a>
+
+    <!-- Links -->
+    <div class="fst-nav-links" id="fstNavLinks">
+
+        <!-- RESPONSABLE PÉDAGOGIQUE -->
+        <a sec:authorize="hasAuthority('ROLE_RESPONSABLE_PEDAGOGIQUE')"
+           class="fst-nav-link" th:href="@{/responsable_pedagogique/dashboard}">
+            <i class="bi bi-speedometer2"></i> Tableau de bord
+        </a>
+        <a sec:authorize="hasAuthority('ROLE_RESPONSABLE_PEDAGOGIQUE')"
+           class="fst-nav-link" th:href="@{/responsable_pedagogique/planning}">
+            <i class="bi bi-calendar-plus"></i> Planifier
+        </a>
+        <a sec:authorize="hasAuthority('ROLE_RESPONSABLE_PEDAGOGIQUE')"
+           class="fst-nav-link" th:href="@{/responsable_pedagogique/edt-permanent}">
+            <i class="bi bi-clock-history"></i> EDT Permanent
+        </a>
+        <a sec:authorize="hasAuthority('ROLE_RESPONSABLE_PEDAGOGIQUE')"
+           class="fst-nav-link" th:href="@{/responsable_pedagogique/reservations}">
+            <i class="bi bi-calendar-check"></i> Réservations
+        </a>
+        <a sec:authorize="hasAuthority('ROLE_RESPONSABLE_PEDAGOGIQUE')"
+           class="fst-nav-link" th:href="@{/responsable_pedagogique/salles}">
+            <i class="bi bi-door-open"></i> Salles
+        </a>
+        <a sec:authorize="hasAuthority('ROLE_RESPONSABLE_PEDAGOGIQUE')"
+           class="fst-nav-link" th:href="@{/salles/planning}">
+            <i class="bi bi-calendar3-week"></i> Occupation salles
+        </a>
+
+        <!-- ADMIN -->
+        <a sec:authorize="hasAuthority('ROLE_ADMIN')"
+           class="fst-nav-link" th:href="@{/admin/dashboard}">
+            <i class="bi bi-people-fill"></i> Gestion comptes
+        </a>
+        <a sec:authorize="hasAuthority('ROLE_ADMIN')"
+           class="fst-nav-link" th:href="@{/admin/academique/vue-ensemble}">
+            <i class="bi bi-diagram-3-fill"></i> Vue académique
+        </a>
+        <a sec:authorize="hasAuthority('ROLE_ADMIN')"
+           class="fst-nav-link" th:href="@{/salles/planning}">
+            <i class="bi bi-calendar3-week"></i> Occupation salles
+        </a>
+
+        <!-- ENSEIGNANT -->
+        <a sec:authorize="hasAuthority('ROLE_ENSEIGNANT')"
+           class="fst-nav-link" th:href="@{/enseignant/mon-planning}">
+            <i class="bi bi-calendar3"></i> Mon emploi du temps
+        </a>
+        <a sec:authorize="hasAuthority('ROLE_ENSEIGNANT')"
+           class="fst-nav-link" th:href="@{/enseignant/reservations}">
+            <i class="bi bi-pencil-square"></i> Réservation
+        </a>
+        <a sec:authorize="hasAuthority('ROLE_ENSEIGNANT')"
+           class="fst-nav-link" th:href="@{/salles/planning}">
+            <i class="bi bi-calendar3-week"></i> Occupation salles
+        </a>
+    </div>
+
+    <!-- Right actions -->
+    <div class="fst-nav-right">
+
+        <!-- Notifications -->
+        <div class="dropdown" sec:authorize="isAuthenticated()">
+            <button class="notif-btn dropdown-toggle" data-bs-toggle="dropdown"
+                    style="border:none" aria-expanded="false">
+                <i class="bi bi-bell-fill"></i>
+                <span th:if="${notifs != null and !notifs.empty}"
+                      class="notif-badge" th:text="${notifs.size()}">0</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end notif-dropdown p-0">
+                <div class="notif-dropdown-header">
+                    <span><i class="bi bi-bell-fill me-2"></i>Notifications</span>
+                    <span th:if="${notifs != null and !notifs.empty}"
+                          class="notif-count-badge" th:text="${notifs.size()}"></span>
+                </div>
+
+                <div th:if="${notifs == null or notifs.empty}" class="notif-empty-state">
+                    <i class="bi bi-bell-slash"></i>
+                    Aucune nouvelle notification
+                </div>
+
+                <th:block th:if="${notifs != null and !notifs.empty}">
+                    <a th:each="notif : ${notifs}" class="notif-item"
+                       sec:authorize="hasAuthority('ROLE_RESPONSABLE_PEDAGOGIQUE')"
+                       th:href="@{/responsable_pedagogique/reservations}">
+                        <div class="notif-icon warning"><i class="bi bi-calendar-event"></i></div>
+                        <div>
+                            <div class="notif-content-title">Nouvelle demande de réservation</div>
+                            <div class="notif-content-msg" th:text="${notif.message}"></div>
+                            <div class="notif-content-time" th:if="${notif.dateCreation != null}">
+                                <i class="bi bi-clock me-1"></i>
+                                <span th:text="${#temporals.format(notif.dateCreation, 'dd/MM/yyyy HH:mm')}"></span>
+                            </div>
+                        </div>
+                    </a>
+                    <a th:each="notif : ${notifs}" class="notif-item"
+                       sec:authorize="hasAuthority('ROLE_ENSEIGNANT')"
+                       th:href="@{/enseignant/reservations}">
+                        <div class="notif-icon"
+                             th:classappend="${notif.message != null and (#strings.containsIgnoreCase(notif.message,'valid') or #strings.containsIgnoreCase(notif.message,'accept'))} ? 'success' : 'danger'">
+                            <i class="bi"
+                               th:classappend="${notif.message != null and (#strings.containsIgnoreCase(notif.message,'valid') or #strings.containsIgnoreCase(notif.message,'accept'))} ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
+                        </div>
+                        <div>
+                            <div class="notif-content-title">Réponse à votre demande</div>
+                            <div class="notif-content-msg" th:text="${notif.message}"></div>
+                            <div class="notif-content-time" th:if="${notif.dateCreation != null}">
+                                <i class="bi bi-clock me-1"></i>
+                                <span th:text="${#temporals.format(notif.dateCreation, 'dd/MM/yyyy HH:mm')}"></span>
+                            </div>
+                        </div>
+                    </a>
+                </th:block>
+            </div>
+        </div>
+
+        <!-- Déconnexion -->
+        <a th:href="@{/logout}" class="fst-btn-logout">
+            <i class="bi bi-box-arrow-right"></i> Déconnexion
+        </a>
+
+        <!-- Toggler mobile -->
+        <button class="fst-nav-toggler" onclick="document.getElementById('fstNavLinks').classList.toggle('open')">
+            <i class="bi bi-list"></i>
+        </button>
+    </div>
+</nav>
+</div>

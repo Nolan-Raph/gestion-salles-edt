@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FST Settat | Administration</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet"/>
+    <style>
+        :root {
+            --fst-navy:    #1B3A6B;
+            --fst-blue:    #2563EB;
+            --fst-blue-lt: #EFF4FF;
+            --fst-amber:   #F59E0B;
+            --fst-amber-lt:#FFFBEB;
+            --fst-green:   #059669;
+            --fst-green-lt:#ECFDF5;
+            --fst-red:     #DC2626;
+            --fst-red-lt:  #FEF2F2;
+            --fst-surface: #F8FAFF;
+            --fst-card:    #FFFFFF;
+            --fst-border:  #E2E8F4;
+            --fst-muted:   #64748B;
+            --fst-text:    #1E293B;
+            --sidebar-w:   240px;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--fst-surface);
+            color: var(--fst-text);
+            margin: 0;
+        }
+
+        /* ── Sidebar ───────────────────────────────────────────── */
+        .fst-sidebar {
+            width: var(--sidebar-w);
+            background: var(--fst-navy);
+            min-height: 100vh;
+            position: fixed;
+            top: 0; left: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: 4px 0 20px rgba(27,58,107,.18);
+        }
+
+        .sidebar-brand {
+            padding: 22px 20px 18px;
+            border-bottom: 1px solid rgba(255,255,255,.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-brand-icon {
+            width: 38px; height: 38px;
+            background: var(--fst-blue);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; color: #fff; flex-shrink: 0;
+        }
+        .sidebar-brand-text { color: #fff; }
+        .sidebar-brand-text .brand-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
+        .sidebar-brand-text .brand-sub   { font-size: 11px; opacity: .55; }
+
+        .sidebar-nav { padding: 12px 0; flex: 1; }
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            color: rgba(255,255,255,.65);
+            cursor: pointer;
+            border: none; background: none;
+            width: 100%;
+            font-size: 13.5px;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            border-left: 3px solid transparent;
+            transition: all .15s;
+            text-align: left;
+        }
+        .sidebar-nav-item i { font-size: 16px; width: 20px; text-align: center; }
+        .sidebar-nav-item:hover { color: #fff; background: rgba(255,255,255,.07); }
+        .sidebar-nav-item.active {
+            color: #fff;
+            background: rgba(37,99,235,.25);
+            border-left-color: var(--fst-blue);
+        }
+        .sidebar-nav-section {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,.3);
+            padding: 16px 20px 6px;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255,255,255,.1);
+        }
+        .sidebar-user {
+            display: flex; align-items: center; gap: 10px;
+            color: rgba(255,255,255,.7);
+            font-size: 13px;
+        }
+        .sidebar-avatar {
+            width: 32px; height: 32px;
+            background: var(--fst-blue);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 700; color: #fff;
+        }
+
+        /* ── Main layout ───────────────────────────────────────── */
+        .fst-main {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Topbar ────────────────────────────────────────────── */
+        .fst-topbar {
+            background: var(--fst-card);
+            border-bottom: 1px solid var(--fst-border);
+            padding: 0 32px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .topbar-title { font-size: 16px; font-weight: 600; color: var(--fst-text); }
+        .topbar-breadcrumb { font-size: 12px; color: var(--fst-muted); margin-top: 2px; }
+        .topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+        .btn-topbar {
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid var(--fst-border);
+            background: var(--fst-card);
+            color: var(--fst-text);
+            cursor: pointer;
+            transition: all .15s;
+        }
+        .btn-topbar:hover { background: var(--fst-surface); }
+        .btn-topbar-primary { background: var(--fst-blue); color: #fff; border-color: var(--fst-blue); }
+        .btn-topbar-primary:hover { background: #1d4ed8; }
+        .btn-topbar-danger { background: var(--fst-red); color: #fff; border-color: var(--fst-red); }
+        .btn-topbar-danger:hover { background: #b91c1c; }
+
+        /* ── Content ───────────────────────────────────────────── */
+        .fst-content { padding: 28px 32px; flex: 1; }
+
+        /* ── Stat cards ─────────────────────────────────────────── */
+        .stat-card {
+            background: var(--fst-card);
+            border: 1px solid var(--fst-border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: box-shadow .2s;
+        }
+        .stat-card:hover { box-shadow: 0 4px 16px rgba(27,58,107,.08); }
+        .stat-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        .stat-icon.blue   { background: var(--fst-blue-lt); color: var(--fst-blue); }
+        .stat-icon.amber  { background: var(--fst-amber-lt); color: var(--fst-amber); }
+        .stat-icon.green  { background: var(--fst-green-lt); color: var(--fst-green); }
+        .stat-icon.red    { background: var(--fst-red-lt);   color: var(--fst-red); }
+        .stat-label { font-size: 12px; color: var(--fst-muted); font-weight: 500; margin-bottom: 4px; }
+        .stat-value { font-size: 26px; font-weight: 700; color: var(--fst-text); line-height: 1; }
+
+        /* ── Panel ──────────────────────────────────────────────── */
+        .fst-panel {
+            background: var(--fst-card);
+            border: 1px solid var(--fst-border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .fst-panel-header {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--fst-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--fst-card);
+        }
+        .fst-panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--fst-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .fst-panel-title i { color: var(--fst-blue); }
+        .fst-panel-body { padding: 22px; }
+
+        /* ── Tab nav ────────────────────────────────────────────── */
+        .fst-tabs {
+            display: flex;
+            gap: 2px;
+            background: var(--fst-surface);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 24px;
+            border: 1px solid var(--fst-border);
+        }
+        .fst-tab-btn {
+            flex: 1;
+            padding: 8px 14px;
+            border: none;
+            background: transparent;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--fst-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: all .15s;
+            font-family: 'Inter', sans-serif;
+        }
+        .fst-tab-btn:hover { color: var(--fst-text); background: rgba(255,255,255,.6); }
+        .fst-tab-btn.active {
+            background: var(--fst-card);
+            color: var(--fst-navy);
+            font-weight: 600;
+            box-shadow: 0 1px 4px rgba(27,58,107,.1);
+        }
+        .fst-tab-btn i { font-size: 14px; }
+
+        /* ── Table ──────────────────────────────────────────────── */
+        .fst-table { width: 100%; border-collapse: collapse; }
+        .fst-table th {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--fst-muted);
+            font-weight: 600;
+            padding: 10px 16px;
+            background: var(--fst-surface);
+            border-bottom: 1px solid var(--fst-border);
+            text-align: left;
+        }
+        .fst-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--fst-border);
+            font-size: 13.5px;
+            vertical-align: middle;
+        }
+        .fst-table tr:last-child td { border-bottom: none; }
+        .fst-table tbody tr:hover td { background: var(--fst-surface); }
+
+        /* ── Badges ─────────────────────────────────────────────── */
+        .fst-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .fst-badge-blue   { background: var(--fst-blue-lt);  color: var(--fst-blue); }
+        .fst-badge-amber  { background: var(--fst-amber-lt); color: #92400E; }
+        .fst-badge-green  { background: var(--fst-green-lt); color: #065F46; }
+        .fst-badge-red    { background: var(--fst-red-lt);   color: #991B1B; }
+        .fst-badge-navy   { background: rgba(27,58,107,.1);  color: var(--fst-navy); }
+
+        /* ── Form ───────────────────────────────────────────────── */
+        .fst-form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--fst-muted);
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .fst-input {
+            width: 100%;
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid var(--fst-border);
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-family: 'Inter', sans-serif;
+            color: var(--fst-text);
+            background: var(--fst-card);
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .fst-input:focus {
+            outline: none;
+            border-color: var(--fst-blue);
+            box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+        }
+        textarea.fst-input { height: auto; padding: 10px 12px; resize: vertical; }
+        select.fst-input { appearance: none; }
+
+        .fst-btn {
+            height: 38px;
+            padding: 0 18px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border: none;
+            cursor: pointer;
+            transition: all .15s;
+        }
+        .fst-btn-primary { background: var(--fst-blue); color: #fff; }
+        .fst-btn-primary:hover { background: #1d4ed8; }
+        .fst-btn-outline {
+            background: transparent;
+            color: var(--fst-text);
+            border: 1px solid var(--fst-border);
+        }
+        .fst-btn-outline:hover { background: var(--fst-surface); }
+        .fst-btn-danger { background: var(--fst-red); color: #fff; }
+        .fst-btn-danger:hover { background: #b91c1c; }
+        .fst-btn-sm { height: 30px; padding: 0 12px; font-size: 12px; }
+
+        /* ── Section header ─────────────────────────────────────── */
+        .section-eyebrow {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--fst-blue);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .section-heading {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--fst-navy);
+        }
+
+        /* ── Flash ──────────────────────────────────────────────── */
+        .fst-alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .fst-alert-success { background: var(--fst-green-lt); color: #065F46; border: 1px solid #A7F3D0; }
+        .fst-alert-error   { background: var(--fst-red-lt);   color: #991B1B; border: 1px solid #FECACA; }
+
+        /* ── Loader filtre ──────────────────────────────────────── */
+        #tableUtilisateurs tr td { transition: opacity .2s; }
+
+        /* ── Responsive ─────────────────────────────────────────── */
+        @media (max-width: 992px) {
+            .fst-sidebar { transform: translateX(-100%); transition: transform .25s; }
+            .fst-sidebar.open { transform: translateX(0); }
+            .fst-main { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════════════ -->
+<aside class="fst-sidebar">
+    <div class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+        <div class="sidebar-brand-text">
+            <div class="brand-title">FST Settat</div>
+            <div class="brand-sub">Portail Administration</div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="sidebar-nav-section">Comptes & accès</div>
+        <button class="sidebar-nav-item active" id="nav-comptes" onclick="switchTab('comptes')">
+            <i class="bi bi-people-fill"></i> Gestion des comptes
+        </button>
+
+        <div class="sidebar-nav-section">Paramétrage</div>
+        <button class="sidebar-nav-item" id="nav-config" onclick="switchTab('config')">
+            <i class="bi bi-sliders"></i> Filières & matières
+        </button>
+
+        <div class="sidebar-nav-section">Académique</div>
+        <button class="sidebar-nav-item" id="nav-acad" onclick="switchTab('acad')">
+            <i class="bi bi-calendar-check-fill"></i> Affectations
+        </button>
+        <a th:href="@{/admin/academique/vue-ensemble}"
+           style="text-decoration:none">
+            <button class="sidebar-nav-item" type="button">
+                <i class="bi bi-diagram-3-fill"></i> Vue académique
+            </button>
+        </a>
+        <a th:href="@{/admin/gestion-responsables}" style="text-decoration:none">
+            <button class="sidebar-nav-item" type="button">
+                <i class="bi bi-person-badge-fill"></i> Responsables
+            </button>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="sidebar-avatar">AD</div>
+            <div>
+                <div style="font-size:13px;color:#fff;font-weight:600">Administrateur</div>
+                <a href="/logout" style="font-size:11px;color:rgba(255,255,255,.45);text-decoration:none;">
+                    <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+                </a>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════════
+     MAIN
+═══════════════════════════════════════════════════ -->
+<div class="fst-main">
+
+    <!-- Topbar -->
+    <header class="fst-topbar">
+        <div>
+            <div class="topbar-title">Tableau de bord</div>
+            <div class="topbar-breadcrumb">FST Settat &rsaquo; Administration</div>
+        </div>
+        <div class="topbar-actions">
+            <span id="topbar-tab-label" class="fst-badge fst-badge-navy">
+                <i class="bi bi-people-fill"></i> Gestion des comptes
+            </span>
+            <button class="btn-topbar btn-topbar-primary" onclick="preparerAjout()">
+                <i class="bi bi-person-plus-fill"></i> Ajouter un utilisateur
+            </button>
+        </div>
+    </header>
+
+    <!-- Content -->
+    <main class="fst-content">
+
+        <!-- Flash messages -->
+        <div th:if="${success}" class="fst-alert fst-alert-success">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+            <span th:text="${success}"></span>
+        </div>
+        <div th:if="${error}" class="fst-alert fst-alert-error">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <span th:text="${error}"></span>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             TAB 1 — GESTION COMPTES
+        ══════════════════════════════════════════ -->
+        <div id="tab-comptes">
+
+            <!-- Stats rapides -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+                        <div>
+                            <div class="stat-label">Total utilisateurs</div>
+                            <div class="stat-value" th:text="${#lists.size(utilisateurs)}">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="bi bi-person-video3"></i></div>
+                        <div>
+                            <div class="stat-label">Enseignants</div>
+                            <div class="stat-value" th:text="${#lists.size(enseignants)}">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon amber"><i class="bi bi-mortarboard-fill"></i></div>
+                        <div>
+                            <div class="stat-label">Filières</div>
+                            <div class="stat-value" th:text="${#lists.size(filieres)}">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon red"><i class="bi bi-book-fill"></i></div>
+                        <div>
+                            <div class="stat-label">Matières</div>
+                            <div class="stat-value" th:text="${#lists.size(matieres)}">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table utilisateurs -->
+            <div class="fst-panel">
+                <div class="fst-panel-header">
+                    <div class="fst-panel-title">
+                        <i class="bi bi-people-fill"></i> Utilisateurs du système
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <select id="filtreRole" class="fst-input" style="width:180px;height:34px;font-size:12.5px"
+                                onchange="appliquerFiltres()">
+                            <option value="TOUS">Tous les rôles</option>
+                            <option value="ROLE_ADMIN">Administrateur</option>
+                            <option value="ROLE_RESPONSABLE_PEDAGOGIQUE">Resp. Pédagogique</option>
+                            <option value="ROLE_TECHNICIEN">Technicien</option>
+                            <option value="ROLE_ENSEIGNANT">Enseignant</option>
+                            <option value="ROLE_ETUDIANT">Étudiant</option>
+                        </select>
+                        <div style="position:relative">
+                            <i class="bi bi-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--fst-muted);font-size:13px"></i>
+                            <input type="text" id="rechercheNom" class="fst-input"
+                                   style="padding-left:32px;width:220px;height:34px;font-size:12.5px"
+                                   placeholder="Rechercher par nom..."
+                                   onkeyup="appliquerFiltres()">
+                        </div>
+                        <div id="filtreAcademic" style="display:none;gap:8px" class="d-flex align-items-center">
+                            <select id="selectFiliere" style="width:180px">
+                                <option value="">Toutes les filières</option>
+                                <option th:each="f : ${filieres}" th:value="${f.id}" th:text="${f.nom}"></option>
+                            </select>
+                            <select id="selectNiveau" style="width:160px">
+                                <option value="">Tous les niveaux</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="fst-table">
+                        <thead>
+                            <tr>
+                                <th>Nom & prénom</th>
+                                <th>Email</th>
+                                <th>Rôle</th>
+                                <th style="text-align:right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableUtilisateurs">
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">
+                                    <i class="bi bi-hourglass-split me-2"></i>Chargement...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             TAB 2 — PARAMÉTRAGE
+        ══════════════════════════════════════════ -->
+        <div id="tab-config" style="display:none">
+            <div class="row g-4">
+
+                <!-- Filière -->
+                <div class="col-lg-4">
+                    <div class="fst-panel">
+                        <div class="fst-panel-header">
+                            <div class="fst-panel-title"><i class="bi bi-collection-fill"></i> Nouvelle filière</div>
+                        </div>
+                        <div class="fst-panel-body">
+                            <form th:action="@{/admin/filiere/save}" method="POST">
+                                <div class="mb-3">
+                                    <label class="fst-form-label">Nom complet</label>
+                                    <input type="text" name="nom" class="fst-input" placeholder="Ex : Génie Informatique" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="fst-form-label">Code filière</label>
+                                    <input type="text" name="code" class="fst-input" placeholder="Ex : GI" required>
+                                </div>
+                                <button type="submit" class="fst-btn fst-btn-primary w-100">
+                                    <i class="bi bi-plus-circle"></i> Créer la filière
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Niveau -->
+                <div class="col-lg-4">
+                    <div class="fst-panel">
+                        <div class="fst-panel-header">
+                            <div class="fst-panel-title"><i class="bi bi-layers-fill"></i> Nouveau niveau</div>
+                        </div>
+                        <div class="fst-panel-body">
+                            <form th:action="@{/admin/niveau/save}" method="POST">
+                                <div class="mb-3">
+                                    <label class="fst-form-label">Filière parente</label>
+                                    <select name="filiereId" id="sel2Filiere" class="fst-input" required>
+                                        <option value="">Sélectionner une filière…</option>
+                                        <option th:each="f : ${filieres}" th:value="${f.id}" th:text="${f.nom}"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="fst-form-label">Intitulé du niveau</label>
+                                    <input type="text" name="intitule" class="fst-input" placeholder="Ex : LST 3" required>
+                                </div>
+                                <button type="submit" class="fst-btn fst-btn-primary w-100">
+                                    <i class="bi bi-plus-circle"></i> Créer le niveau
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Matière -->
+                <div class="col-lg-4">
+                    <div class="fst-panel">
+                        <div class="fst-panel-header">
+                            <div class="fst-panel-title"><i class="bi bi-book-fill"></i> Nouvelle matière</div>
+                        </div>
+                        <div class="fst-panel-body">
+                            <form th:action="@{/admin/matiere/save}" method="POST">
+                                <div class="mb-2">
+                                    <label class="fst-form-label">Niveau</label>
+                                    <select name="niveauId" id="sel2Niveau" class="fst-input" required>
+                                        <option value="">Sélectionner un niveau…</option>
+                                        <option th:each="n : ${niveaux}" th:value="${n.id}"
+                                                th:text="${n.filiere != null ? n.filiere.code + ' — ' + n.intitule : n.intitule}"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="fst-form-label">Nom de la matière</label>
+                                    <input type="text" name="nom" class="fst-input" placeholder="Ex : Algorithmique" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="fst-form-label">Code</label>
+                                    <input type="text" name="code" class="fst-input" placeholder="Ex : SITD01" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="fst-form-label">Semestre</label>
+                                    <input type="text" name="semestre" class="fst-input" placeholder="S1" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="fst-form-label">Volume horaire (h)</label>
+                                    <input type="number" name="volumeHoraire" class="fst-input" placeholder="30" min="0">
+                                </div>
+                                <button type="submit" class="fst-btn fst-btn-primary w-100">
+                                    <i class="bi bi-plus-circle"></i> Créer la matière
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Récapitulatif filières existantes -->
+                <div class="col-12">
+                    <div class="fst-panel">
+                        <div class="fst-panel-header">
+                            <div class="fst-panel-title"><i class="bi bi-list-check"></i> Filières configurées</div>
+                        </div>
+                        <table class="fst-table">
+                            <thead>
+                                <tr>
+                                    <th>Filière</th>
+                                    <th>Code</th>
+                                    <th>Niveaux</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(filieres)}">
+                                    <td colspan="3" class="text-center py-4 text-muted">Aucune filière créée</td>
+                                </tr>
+                                <tr th:each="f : ${filieres}">
+                                    <td class="fw-semibold" th:text="${f.nom}"></td>
+                                    <td><span class="fst-badge fst-badge-navy" th:text="${f.code}"></span></td>
+                                    <td>
+                                        <span th:each="n : ${niveaux}" th:if="${n.filiere != null and n.filiere.id == f.id}"
+                                              class="fst-badge fst-badge-blue me-1" th:text="${n.intitule}"></span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             TAB 3 — AFFECTATIONS
+        ══════════════════════════════════════════ -->
+        <div id="tab-acad" style="display:none">
+            <div class="row g-4">
+
+                <!-- Affecter enseignant → matière -->
+                <div class="col-lg-6">
+                    <div class="fst-panel">
+                        <div class="fst-panel-header">
+                            <div class="fst-panel-title">
+                                <i class="bi bi-person-check-fill"></i> Affecter un enseignant à une matière
+                            </div>
+                        </div>
+                        <div class="fst-panel-body">
+                            <div class="fst-alert fst-alert-success" style="font-size:12.5px">
+                                <i class="bi bi-info-circle-fill"></i>
+                                L'affectation est permanente — elle reste active jusqu'à ce que vous la retiriez manuellement.
+                            </div>
+                            <form th:action="@{/admin/academique/affectation/save}" method="POST">
+                                <div class="mb-3">
+                                    <label class="fst-form-label">Enseignant</label>
+                                    <select name="enseignantUserId" id="sel2Enseignant" class="fst-input" required>
+                                        <option value="">Rechercher un enseignant…</option>
+                                        <option th:each="u : ${enseignants}" th:value="${u.id}"
+                                                th:text="${u.nom + ' ' + u.prenom}"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="fst-form-label">Matière</label>
+                                    <select name="matiereId" id="sel2Matiere" class="fst-input" required>
+                                        <option value="">Rechercher une matière…</option>
+                                        <option th:each="m : ${matieres}" th:value="${m.id}" th:text="${m.nom}"></option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="fst-btn fst-btn-primary w-100">
+                                    <i class="bi bi-check2-circle"></i> Valider l'affectation
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Responsables filières -->
+                <div class="col-lg-6">
+                    <div class="fst-panel">
+                        <div class="fst-panel-header">
+                            <div class="fst-panel-title">
+                                <i class="bi bi-person-badge-fill"></i> Responsables pédagogiques
+                            </div>
+                        </div>
+                        <div class="fst-panel-body">
+                            <p class="text-muted" style="font-size:13.5px;margin-bottom:16px">
+                                Gérez les responsables assignés à chaque filière.
+                                Un responsable a accès à la planification et à la validation des réservations de sa filière.
+                            </p>
+                            <a th:href="@{/admin/gestion-responsables}" class="fst-btn fst-btn-primary">
+                                <i class="bi bi-pencil-square"></i> Gérer les affectations
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Génération groupes -->
+                <div class="col-12">
+                    <div class="fst-panel">
+                        <div class="fst-panel-header">
+                            <div class="fst-panel-title">
+                                <i class="bi bi-diagram-2-fill"></i> Génération automatique de groupes
+                            </div>
+                        </div>
+                        <div class="fst-panel-body">
+                            <div th:replace="~{admin/NombreEtudiantsFilières :: calculateurEffectif}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lien vue académique -->
+                <div class="col-12">
+                    <div class="fst-panel" style="background:var(--fst-navy);border-color:var(--fst-navy)">
+                        <div class="fst-panel-body" style="padding:24px 28px">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                <div>
+                                    <div class="section-eyebrow" style="color:rgba(255,255,255,.5)">Vue globale</div>
+                                    <div class="section-heading" style="color:#fff;font-size:20px">
+                                        Structure académique complète
+                                    </div>
+                                    <p style="color:rgba(255,255,255,.55);font-size:13.5px;margin-top:6px;margin-bottom:0">
+                                        <span th:text="${#lists.size(filieres)}">0</span> filières ·
+                                        <span th:text="${#lists.size(niveaux)}">0</span> niveaux ·
+                                        <span th:text="${#lists.size(matieres)}">0</span> matières ·
+                                        <span th:text="${#lists.size(enseignants)}">0</span> enseignants
+                                    </p>
+                                </div>
+                                <a th:href="@{/admin/academique/vue-ensemble}"
+                                   class="fst-btn"
+                                   style="background:var(--fst-blue);color:#fff;white-space:nowrap">
+                                    <i class="bi bi-bar-chart-steps"></i> Ouvrir la vue académique
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     MODALE — GESTION UTILISATEUR
+═══════════════════════════════════════════════════ -->
+<div class="modal fade" id="userModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:14px;border:1px solid var(--fst-border)">
+            <form id="userForm" method="POST"
+                  th:object="${nouvelUtilisateur}"
+                  th:action="@{/admin/utilisateurs/save}">
+                <div class="modal-header" style="border-bottom:1px solid var(--fst-border);padding:18px 22px">
+                    <div>
+                        <h5 class="modal-title" id="modalTitle"
+                            style="font-family:'Inter',sans-serif;font-weight:700;font-size:15px">
+                            Ajouter un utilisateur
+                        </h5>
+                        <p id="modalSubtitle" style="font-size:12px;color:var(--fst-muted);margin:2px 0 0">
+                            Remplissez les informations ci-dessous
+                        </p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" style="padding:22px">
+                    <input type="hidden" id="userId" th:field="*{id}">
+
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="fst-form-label">Nom</label>
+                            <input type="text" th:field="*{nom}" class="fst-input" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="fst-form-label">Prénom</label>
+                            <input type="text" th:field="*{prenom}" class="fst-input" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="fst-form-label">Email (identifiant)</label>
+                            <input type="email" th:field="*{username}" class="fst-input" required>
+                        </div>
+                        <div class="col-12" id="passwordField">
+                            <label class="fst-form-label">
+                                Mot de passe
+                                <span class="text-muted fw-normal" th:if="${nouvelUtilisateur.id != null}">
+                                    (laisser vide = inchangé)
+                                </span>
+                            </label>
+                            <input type="password" th:field="*{password}" class="fst-input">
+                        </div>
+                        <div class="col-12">
+                            <label class="fst-form-label">Rôle</label>
+                            <select name="rolesSelectionnes" class="fst-input"
+                                    onchange="checkRoleVisibility(this.value)" required>
+                                <option value="ROLE_ADMIN">Administrateur</option>
+                                <option value="ROLE_RESPONSABLE_PEDAGOGIQUE">Responsable Pédagogique</option>
+                                <option value="ROLE_TECHNICIEN">Technicien</option>
+                                <option value="ROLE_ENSEIGNANT">Enseignant</option>
+                                <option value="ROLE_ETUDIANT">Étudiant</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Champs conditionnels -->
+                    <div id="responsableFields" class="mt-3" style="display:none">
+                        <hr style="border-color:var(--fst-border)">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="fst-form-label">Téléphone</label>
+                                <input type="text" name="telephone" class="fst-input">
+                            </div>
+                            <div class="col-8">
+                                <label class="fst-form-label">
+                                    Filière responsable
+                                    <span style="font-weight:400;text-transform:none;font-size:11px;color:var(--fst-muted);margin-left:4px">
+                                        — sélectionnez une existante ou tapez pour en créer une
+                                    </span>
+                                </label>
+                                <select name="nomFiliere" id="selNomFiliere" style="width:100%">
+                                    <option value="">Rechercher ou créer une filière…</option>
+                                    <option th:each="f : ${filieres}"
+                                            th:value="${f.nom}"
+                                            th:text="${f.nom}"></option>
+                                </select>
+                            </div>
+                            <div class="col-4" id="codeFiliereWrapper">
+                                <label class="fst-form-label">Code filière</label>
+                                <input type="text" name="codeFiliere" id="codeFiliere" class="fst-input" placeholder="GI">
+                                <small style="font-size:11px;color:var(--fst-muted)">Requis uniquement si nouvelle filière</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="enseignantFields" class="mt-3" style="display:none">
+                        <hr style="border-color:var(--fst-border)">
+                        <label class="fst-form-label">Spécialité</label>
+                        <input type="text" name="specialite" class="fst-input">
+                    </div>
+
+                    <div id="technicienFields" class="mt-3" style="display:none">
+                        <hr style="border-color:var(--fst-border)">
+                        <label class="fst-form-label">Téléphone</label>
+                        <input type="text" name="telephone" class="fst-input" placeholder="06XXXXXXXX">
+                    </div>
+
+                    <div id="etudiantFields" class="mt-3" style="display:none">
+                        <hr style="border-color:var(--fst-border)">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="fst-form-label">Filière</label>
+                                <select class="fst-input" id="filiereSelect"
+                                        onchange="chargerNiveaux(this.value)">
+                                    <option value="">Choisir une filière</option>
+                                    <option th:each="f : ${filieres}" th:value="${f.id}" th:text="${f.nom}"></option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="fst-form-label">Niveau</label>
+                                <select class="fst-input" name="niveauId" id="niveauSelect"
+                                        onchange="chargerGroupes(this.value)">
+                                    <option value="">Choisir un niveau</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="fst-form-label">Groupe <span class="text-muted fw-normal">(optionnel)</span></label>
+                                <select class="fst-input" name="groupeId" id="groupeSelect">
+                                    <option value="">À affecter plus tard</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top:1px solid var(--fst-border);padding:14px 22px;gap:8px">
+                    <button type="button" class="fst-btn fst-btn-outline" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="fst-btn fst-btn-primary">
+                        <i class="bi bi-check2"></i> Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+
+<script>
+// ── Tab switcher ────────────────────────────────────────────────
+const TAB_LABELS = {
+    comptes: '<i class="bi bi-people-fill"></i> Gestion des comptes',
+    config:  '<i class="bi bi-sliders"></i> Filières & matières',
+    acad:    '<i class="bi bi-calendar-check-fill"></i> Affectations'
+};
+
+function switchTab(tab) {
+    ['comptes','config','acad'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = 'none';
+        document.getElementById('nav-' + t).classList.remove('active');
+    });
+    document.getElementById('tab-' + tab).style.display = 'block';
+    document.getElementById('nav-' + tab).classList.add('active');
+    document.getElementById('topbar-tab-label').innerHTML = TAB_LABELS[tab];
+}
+
+// ── Activation initiale via th:attr ──────────────────────────────
+document.addEventListener('DOMContentLoaded', function () {
+    // Lit le tab depuis Thymeleaf (priorité) ou depuis l'URL (fallback)
+    const _thTab = /*[[${activeTab}]]*/ null;
+    const _urlTab = new URLSearchParams(window.location.search).get('tab');
+    const activeTab = _thTab || _urlTab || 'comptes';
+    switchTab(activeTab);
+
+    // Select2 — formulaires paramétrages
+    const s2 = { theme: 'bootstrap-5', width: '100%',
+                 language: { noResults: () => 'Aucun résultat' } };
+    ['#sel2Filiere','#sel2Niveau','#sel2Enseignant','#sel2Matiere'].forEach(sel => {
+        if ($(sel).length) $(sel).select2(s2);
+    });
+
+    // Select2 avec tags — filière du responsable pédagogique
+    // tags: true → permet de sélectionner une existante OU taper une nouvelle
+    if ($('#selNomFiliere').length) {
+        $('#selNomFiliere').select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            tags: true,
+            placeholder: 'Rechercher ou créer une filière…',
+            allowClear: true,
+            language: {
+                noResults: () => 'Aucune filière trouvée — tapez pour en créer une nouvelle',
+                inputTooShort: () => 'Tapez pour rechercher…'
+            },
+            dropdownParent: $('#userModal')
+        }).on('change', function () {
+            // Si la valeur choisie correspond à une option existante → cacher le code
+            // Si c'est un tag nouveau → afficher le code
+            const val = $(this).val();
+            const isExisting = $(this).find('option[value="' + $.escapeSelector(val) + '"]').length > 0
+                               && !$(this).find('option[value="' + $.escapeSelector(val) + '"]').data('select2-tag');
+            const wrapper = document.getElementById('codeFiliereWrapper');
+            if (wrapper) wrapper.style.display = isExisting ? 'none' : 'block';
+            if (isExisting) document.getElementById('codeFiliere').value = '';
+        });
+    }
+
+    // Select2 — filtres du tableau utilisateurs (avec callback onChange)
+    if ($('#selectFiliere').length) {
+        $('#selectFiliere').select2({
+            theme: 'bootstrap-5', width: '180px', placeholder: 'Toutes les filières', allowClear: true,
+            language: { noResults: () => 'Aucun résultat' }
+        }).on('change', function () { chargerNiveauxFiltre($(this).val()); });
+    }
+    if ($('#selectNiveau').length) {
+        $('#selectNiveau').select2({
+            theme: 'bootstrap-5', width: '160px', placeholder: 'Tous les niveaux', allowClear: true,
+            language: { noResults: () => 'Aucun résultat' }
+        }).on('change', function () { appliquerFiltres(); });
+    }
+
+    appliquerFiltres();
+});
+
+// ── Rôle → affichage champs ──────────────────────────────────────
+function checkRoleVisibility(role) {
+    ['responsableFields','enseignantFields','technicienFields','etudiantFields'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+    });
+    const map = {
+        'ROLE_RESPONSABLE_PEDAGOGIQUE': 'responsableFields',
+        'ROLE_ENSEIGNANT':              'enseignantFields',
+        'ROLE_TECHNICIEN':              'technicienFields',
+        'ROLE_ETUDIANT':                'etudiantFields'
+    };
+    if (map[role]) document.getElementById(map[role]).style.display = 'block';
+    const isEtu = (role === 'ROLE_ETUDIANT');
+    document.getElementById('filtreAcademic').style.display = isEtu ? 'flex' : 'none';
+}
+
+// ── Modal utilisateur ────────────────────────────────────────────
+function preparerAjout() {
+    document.getElementById('userForm').reset();
+    document.getElementById('userId').value = '';
+    document.getElementById('modalTitle').textContent = 'Ajouter un utilisateur';
+    // Réinitialiser le Select2 filière et afficher le champ code
+    if (typeof $ !== 'undefined' && $('#selNomFiliere').length) {
+        $('#selNomFiliere').val(null).trigger('change');
+    }
+    const wrapper = document.getElementById('codeFiliereWrapper');
+    if (wrapper) wrapper.style.display = 'block';
+    checkRoleVisibility('ROLE_ADMIN');
+    new bootstrap.Modal(document.getElementById('userModal')).show();
+}
+
+// ── Cascades filière → niveau → groupe ──────────────────────────
+function chargerNiveaux(filiereId) {
+    const sel = document.getElementById('niveauSelect');
+    sel.innerHTML = '<option value="">Choisir un niveau</option>';
+    document.getElementById('groupeSelect').innerHTML = '<option value="">À affecter plus tard</option>';
+    if (!filiereId) return;
+    fetch('/admin/api/niveaux-par-filiere?filiereId=' + filiereId)
+        .then(r => r.json())
+        .then(ns => ns.forEach(n => {
+            const o = new Option(n.intitule, n.id);
+            sel.appendChild(o);
+        }));
+}
+
+function chargerGroupes(niveauId) {
+    const sel = document.getElementById('groupeSelect');
+    sel.innerHTML = '<option value="">À affecter plus tard</option>';
+    if (!niveauId) return;
+    fetch('/admin/api/groupes-par-niveau?niveauId=' + niveauId)
+        .then(r => r.json())
+        .then(gs => gs.forEach(g => {
+            const o = new Option(g.nom, g.id);
+            sel.appendChild(o);
+        }));
+}
+
+function chargerNiveauxFiltre(filiereId) {
+    const sel = document.getElementById('selectNiveau');
+    sel.innerHTML = '<option value="">Tous niveaux</option>';
+    if (!filiereId) return appliquerFiltres();
+    fetch('/admin/api/niveaux-par-filiere?filiereId=' + filiereId)
+        .then(r => r.json())
+        .then(ns => { ns.forEach(n => { sel.appendChild(new Option(n.intitule, n.id)); }); appliquerFiltres(); });
+}
+</script>
+</body>
+</html>

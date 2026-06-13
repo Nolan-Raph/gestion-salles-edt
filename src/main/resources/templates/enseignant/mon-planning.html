@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FST Settat | Mon Emploi du Temps</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --fst-navy:#1B3A6B; --fst-blue:#2563EB; --fst-blue-lt:#EFF4FF;
+            --fst-green:#059669; --fst-green-lt:#ECFDF5;
+            --fst-surface:#F8FAFF; --fst-card:#FFFFFF;
+            --fst-border:#E2E8F4; --fst-muted:#64748B; --fst-text:#1E293B;
+        }
+        * { box-sizing:border-box; }
+        body { font-family:'Inter',sans-serif; background:var(--fst-surface); color:var(--fst-text); margin:0; }
+
+        .page-header { background:var(--fst-card); border-bottom:1px solid var(--fst-border); padding:18px 32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; }
+        .page-title { font-size:18px; font-weight:700; color:var(--fst-navy); }
+        .page-subtitle { font-size:12.5px; color:var(--fst-muted); margin-top:2px; }
+        .page-content { padding:24px 32px; max-width:1300px; margin:0 auto; }
+
+        .fst-panel { background:var(--fst-card); border:1px solid var(--fst-border); border-radius:12px; overflow:hidden; }
+        .fst-panel-body { padding:20px; }
+
+        .fst-btn { height:36px; padding:0 16px; border-radius:8px; font-size:13px; font-weight:600; font-family:'Inter',sans-serif; display:inline-flex; align-items:center; gap:7px; border:none; cursor:pointer; transition:all .15s; text-decoration:none; }
+        .fst-btn-primary { background:var(--fst-blue); color:#fff; }
+        .fst-btn-primary:hover { background:#1d4ed8; color:#fff; }
+        .fst-btn-outline { background:transparent; color:var(--fst-text); border:1px solid var(--fst-border); }
+        .fst-btn-outline:hover { background:var(--fst-surface); }
+        .fst-btn-green { background:var(--fst-green); color:#fff; }
+        .fst-btn-green:hover { background:#047857; color:#fff; }
+        .fst-btn-red { background:#DC2626; color:#fff; }
+        .fst-btn-red:hover { background:#b91c1c; color:#fff; }
+
+        /* FullCalendar */
+        .fc .fc-button-primary { background:var(--fst-blue) !important; border-color:var(--fst-blue) !important; font-family:'Inter',sans-serif !important; font-size:12.5px !important; font-weight:600 !important; }
+        .fc .fc-button-primary:hover { background:#1d4ed8 !important; }
+        .fc .fc-button-primary:not(:disabled).fc-button-active { background:var(--fst-navy) !important; border-color:var(--fst-navy) !important; }
+        .fc-event-title { white-space:pre-line !important; font-weight:500; font-size:0.82rem; padding:2px; }
+        .fc .fc-col-header-cell-cushion { font-family:'Inter',sans-serif; font-size:13px; font-weight:600; color:var(--fst-navy); text-transform:capitalize; text-decoration:none; }
+        .fc .fc-timegrid-slot-label { font-family:'Inter',sans-serif; font-size:11.5px; color:var(--fst-muted); }
+        .fc-theme-standard td, .fc-theme-standard th { border-color:var(--fst-border) !important; }
+        .fc .fc-toolbar-title { font-family:'Inter',sans-serif; font-size:16px; font-weight:700; color:var(--fst-navy); }
+
+        /* ══ Zone imprimée / exportée — SEULEMENT cette zone va dans le PDF ══ */
+        #pdfZone { display:none; }
+
+        /* En mode impression ou PDF */
+        @media print {
+            body * { visibility:hidden; }
+            #pdfZone, #pdfZone * { visibility:visible; }
+            #pdfZone { display:block !important; position:fixed; top:0; left:0; width:100%; }
+            .page-header, .fst-btn, .no-print { display:none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{responsable_pedagogique/navbar :: header}"></div>
+
+<div class="page-header">
+    <div>
+        <div class="page-title"><i class="bi bi-calendar3 me-2" style="color:var(--fst-blue)"></i>Mon emploi du temps</div>
+        <div class="page-subtitle">Consultez vos cours et synchronisez votre agenda</div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap no-print">
+        <a th:if="${enseignantId != null}"
+           th:href="@{'/public/export/ical/enseignant/' + ${enseignantId}}"
+           class="fst-btn fst-btn-green">
+            <i class="bi bi-phone-vibrate"></i> Synchro iCal
+        </a>
+        <a th:href="@{/enseignant/reservations}" class="fst-btn fst-btn-primary">
+            <i class="bi bi-plus-circle-fill"></i> Demander une salle
+        </a>
+        <button id="btnExportPDF" class="fst-btn fst-btn-red">
+            <i class="bi bi-file-earmark-pdf-fill"></i> Exporter PDF
+        </button>
+    </div>
+</div>
+
+<div class="page-content">
+    <div class="fst-panel">
+        <div class="fst-panel-body">
+            <div id="calendar"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ Zone PDF — n'apparaît qu'à l'export ══ -->
+<div id="pdfZone">
+    <div style="text-align:center;margin-bottom:18px;padding:16px 0;border-bottom:2px solid #1B3A6B">
+        <div style="font-size:22px;font-weight:800;color:#1B3A6B;font-family:'Inter',sans-serif">
+            Faculté des Sciences et Techniques — Settat
+        </div>
+        <div style="font-size:13px;color:#64748B;margin-top:4px;font-family:'Inter',sans-serif">
+            Emploi du temps — Année académique <span id="pdfAnnee"></span>
+        </div>
+        <div style="font-size:13px;color:#2563EB;font-weight:600;margin-top:4px;font-family:'Inter',sans-serif">
+            Semaine du <span id="pdfSemaine"></span>
+        </div>
+        <div style="font-size:12px;color:#64748B;margin-top:2px;font-family:'Inter',sans-serif" id="pdfEnseignant"></div>
+    </div>
+    <div id="calendarPDF"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales/fr.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script th:inline="javascript">
+document.addEventListener('DOMContentLoaded', function () {
+    const seancesData = /*[[${seances}]]*/ [];
+    const ensNom = /*[[${enseignantNom}]]*/ '';
+
+    // Fonction commune de mapping séance → event FullCalendar
+    function buildEvents(data) {
+        return data.map(function (s) {
+            const matiere = s.matiere ? s.matiere.nom : 'Module';
+            const salle   = s.salle   ? s.salle.nom   : 'Salle n.s.';
+            let cible = '';
+            if (s.groupe) {
+                const isCM = s.groupe.nom && s.groupe.nom.toLowerCase().includes('section');
+                cible = isCM
+                    ? (s.groupe.niveau ? s.groupe.niveau.intitule : 'Niveau')
+                    : s.groupe.nom;
+            }
+            const colors = { 'TP':'#059669','TD':'#D97706','Cours':'#2563EB','COURS':'#2563EB' };
+            const bg = colors[s.type] || '#2563EB';
+            return {
+                id: s.id,
+                title: matiere + (cible ? '\n' + cible : '') + '\n📍 ' + salle,
+                start: s.date + 'T' + s.heureDebut,
+                end:   s.date + 'T' + s.heureFin,
+                backgroundColor: bg, borderColor: bg, textColor: '#fff'
+            };
+        });
+    }
+
+    const events = buildEvents(seancesData);
+
+    // ── Calendrier principal ──────────────────────────────────────────────
+    const calMain = new FullCalendar.Calendar(document.getElementById('calendar'), {
+        initialView: 'timeGridWeek',
+        locale: 'fr',
+        slotMinTime: '08:00:00', slotMaxTime: '18:30:00',
+        allDaySlot: false, weekends: false, editable: false,
+        contentHeight: 'auto',
+        headerToolbar: { left:'prev,next today', center:'title', right:'timeGridWeek,timeGridDay' },
+        events: events
+    });
+    calMain.render();
+
+    // ── Export PDF ────────────────────────────────────────────────────────
+    document.getElementById('btnExportPDF')?.addEventListener('click', function () {
+        const now = calMain.view.currentStart;
+        const fin = calMain.view.currentEnd;
+        const fmt = d => d.toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' });
+        const annee = now.getFullYear() + '–' + (now.getFullYear() + 1);
+
+        document.getElementById('pdfAnnee').textContent   = annee;
+        document.getElementById('pdfSemaine').textContent = fmt(now) + ' au ' + fmt(new Date(fin - 86400000));
+        document.getElementById('pdfEnseignant').textContent = ensNom ? 'Enseignant : ' + ensNom : '';
+
+        const pdfZone = document.getElementById('pdfZone');
+        pdfZone.style.display = 'block';
+
+        // Calendrier PDF sans navigation (lecture seule)
+        const calPDF = new FullCalendar.Calendar(document.getElementById('calendarPDF'), {
+            initialView: 'timeGridWeek',
+            initialDate: now,
+            locale: 'fr',
+            slotMinTime: '08:00:00', slotMaxTime: '18:30:00',
+            allDaySlot: false, weekends: false, editable: false,
+            headerToolbar: false,
+            contentHeight: 'auto',
+            expandRows: true,
+            events: events
+        });
+        // Forcer largeur A4 paysage pour que vendredi soit visible
+        document.getElementById('calendarPDF').style.width = '1100px';
+        document.getElementById('pdfZone').style.width = '1100px';
+        calPDF.render();
+
+        setTimeout(() => {
+            html2pdf().set({
+                margin: [8, 8, 8, 8],
+                filename: 'EDT_FST_' + (ensNom || 'Enseignant').replace(/\s+/g,'_') + '.pdf',
+                image: { type:'jpeg', quality:0.97 },
+                html2canvas: { scale:2, useCORS:true, scrollY:0 },
+                jsPDF: { unit:'mm', format:'a4', orientation:'landscape' }
+            }).from(pdfZone).save().then(() => {
+                pdfZone.style.display = 'none';
+                calPDF.destroy();
+            });
+        }, 600);
+    });
+});
+</script>
+</body>
+</html>

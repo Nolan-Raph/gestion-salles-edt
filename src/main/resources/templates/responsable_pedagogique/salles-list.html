@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FST Settat | Catalogue des Salles</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --fst-navy:#1B3A6B; --fst-blue:#2563EB; --fst-blue-lt:#EFF4FF;
+            --fst-green:#059669; --fst-green-lt:#ECFDF5;
+            --fst-amber:#F59E0B; --fst-amber-lt:#FFFBEB;
+            --fst-red:#DC2626; --fst-red-lt:#FEF2F2;
+            --fst-surface:#F8FAFF; --fst-card:#FFFFFF;
+            --fst-border:#E2E8F4; --fst-muted:#64748B; --fst-text:#1E293B;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--fst-surface); color: var(--fst-text); margin: 0; }
+
+        .page-header { background: var(--fst-card); border-bottom: 1px solid var(--fst-border); padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--fst-navy); }
+        .page-subtitle { font-size: 13px; color: var(--fst-muted); margin-top: 2px; }
+        .page-content { padding: 28px 32px; max-width: 1200px; margin: 0 auto; }
+
+        .fst-panel { background: var(--fst-card); border: 1px solid var(--fst-border); border-radius: 12px; overflow: hidden; }
+        .fst-panel-header { padding: 16px 22px; border-bottom: 1px solid var(--fst-border); display: flex; align-items: center; justify-content: space-between; }
+        .fst-panel-title { font-size: 14px; font-weight: 600; color: var(--fst-text); display: flex; align-items: center; gap: 8px; }
+        .fst-panel-title i { color: var(--fst-blue); }
+
+        .fst-table { width: 100%; border-collapse: collapse; }
+        .fst-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--fst-muted); font-weight: 600; padding: 10px 20px; background: var(--fst-surface); border-bottom: 1px solid var(--fst-border); text-align: left; }
+        .fst-table td { padding: 14px 20px; border-bottom: 1px solid var(--fst-border); font-size: 13.5px; vertical-align: middle; }
+        .fst-table tr:last-child td { border-bottom: none; }
+        .fst-table tbody tr:hover td { background: #FAFCFF; }
+
+        .type-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .type-COURS  { background: var(--fst-blue-lt);  color: var(--fst-blue); }
+        .type-TP     { background: var(--fst-green-lt); color: var(--fst-green); }
+        .type-AMPHI  { background: var(--fst-amber-lt); color: #92400E; }
+
+        .cap-badge { font-size: 12.5px; font-weight: 600; color: var(--fst-muted); display: flex; align-items: center; gap: 5px; }
+
+        .fst-btn { height: 36px; padding: 0 16px; border-radius: 8px; font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif; display: inline-flex; align-items: center; gap: 7px; border: none; cursor: pointer; transition: all .15s; }
+        .fst-btn-primary { background: var(--fst-blue); color: #fff; }
+        .fst-btn-primary:hover { background: #1d4ed8; }
+        .fst-btn-outline { background: transparent; color: var(--fst-text); border: 1px solid var(--fst-border); }
+        .fst-btn-outline:hover { background: var(--fst-surface); }
+        .fst-btn-danger-outline { background: transparent; color: var(--fst-red); border: 1px solid var(--fst-border); }
+        .fst-btn-danger-outline:hover { background: var(--fst-red-lt); border-color: #FECACA; }
+        .fst-btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+
+        .fst-input { width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--fst-border); border-radius: 8px; font-size: 13.5px; font-family: 'Inter', sans-serif; color: var(--fst-text); background: var(--fst-card); transition: border-color .15s, box-shadow .15s; }
+        .fst-input:focus { outline: none; border-color: var(--fst-blue); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+        .fst-form-label { font-size: 12px; font-weight: 600; color: var(--fst-muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 5px; display: block; }
+
+        .stat-summary { display: flex; gap: 20px; flex-wrap: wrap; }
+        .stat-pill { padding: 6px 14px; border-radius: 20px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; border: 1px solid var(--fst-border); background: var(--fst-card); color: var(--fst-muted); }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{responsable_pedagogique/navbar :: header}"></div>
+
+<div class="page-header">
+    <div>
+        <div class="page-title"><i class="bi bi-building me-2" style="color:var(--fst-blue)"></i>Catalogue des salles</div>
+        <div class="page-subtitle">Gérez les salles disponibles et leurs caractéristiques</div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <div class="stat-summary">
+            <div class="stat-pill"><i class="bi bi-door-open"></i> <span th:text="${salles != null ? salles.size() : 0}">0</span> salles</div>
+        </div>
+        <button class="fst-btn fst-btn-primary" data-bs-toggle="modal" data-bs-target="#modalAddSalle">
+            <i class="bi bi-plus-lg"></i> Ajouter une salle
+        </button>
+    </div>
+</div>
+
+<div class="page-content">
+    <div class="fst-panel">
+        <div class="fst-panel-header" style="flex-wrap:wrap;gap:10px">
+            <div class="fst-panel-title"><i class="bi bi-list-ul"></i> Liste des salles enregistrées</div>
+            <div style="display:flex;align-items:center;gap:10px">
+                <div style="position:relative">
+                    <i class="bi bi-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--fst-muted);font-size:13px"></i>
+                    <input type="text" id="searchSalle" class="fst-input" style="padding-left:32px;width:240px"
+                           placeholder="Rechercher une salle…"
+                           oninput="filtrerSalles(this.value)">
+                </div>
+                <span id="countSalles" style="font-size:12.5px;color:var(--fst-muted);white-space:nowrap"></span>
+            </div>
+        </div>
+        <table class="fst-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nom / Numéro</th>
+                    <th>Capacité</th>
+                    <th>Type</th>
+                    <th style="text-align:right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${salles == null or salles.empty}">
+                    <td colspan="5" class="text-center py-5" style="color:var(--fst-muted)">
+                        <i class="bi bi-inbox" style="font-size:32px;display:block;margin-bottom:10px;opacity:.4"></i>
+                        Aucune salle enregistrée. Commencez par en ajouter une.
+                    </td>
+                </tr>
+                <tr th:each="salle : ${salles}">
+                    <td style="color:var(--fst-muted);font-size:12px" th:text="${salle.id}"></td>
+                    <td>
+                        <div style="font-weight:600;font-size:14px" th:text="${salle.nom}"></div>
+                    </td>
+                    <td>
+                        <div class="cap-badge">
+                            <i class="bi bi-people-fill"></i>
+                            <span th:text="${salle.capacite} + ' places'"></span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="type-badge"
+                              th:classappend="'type-' + ${salle.type}">
+                            <i class="bi"
+                               th:classappend="${salle.type == 'COURS'} ? 'bi-easel-fill' : (${salle.type == 'TP'} ? 'bi-laptop-fill' : 'bi-building-fill')"></i>
+                            <span th:text="${salle.type == 'COURS'} ? 'Salle de cours' : (${salle.type == 'TP'} ? 'Laboratoire TP' : 'Amphithéâtre')"></span>
+                        </span>
+                    </td>
+                    <td style="text-align:right">
+                        <div style="display:flex;gap:6px;justify-content:flex-end">
+                            <button class="fst-btn fst-btn-outline fst-btn-sm"
+                                    th:data-id="${salle.id}"
+                                    th:data-nom="${salle.nom}"
+                                    th:data-capacite="${salle.capacite}"
+                                    th:data-type="${salle.type}"
+                                    onclick="openEditModal(this)">
+                                <i class="bi bi-pencil"></i> Modifier
+                            </button>
+                            <a th:href="@{/responsable_pedagogique/salles/delete/{id}(id=${salle.id})}"
+                               class="fst-btn fst-btn-danger-outline fst-btn-sm"
+                               onclick="return confirm('Supprimer cette salle définitivement ?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modale ajout/édition -->
+<div class="modal fade" id="modalAddSalle" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:14px;border:1px solid var(--fst-border)">
+            <form th:action="@{/responsable_pedagogique/salles/save}" method="post">
+                <div class="modal-header" style="padding:18px 22px;border-bottom:1px solid var(--fst-border)">
+                    <div>
+                        <h5 class="modal-title" id="modalTitle" style="font-family:'Inter',sans-serif;font-weight:700;font-size:15px">
+                            Nouvelle salle
+                        </h5>
+                        <p style="font-size:12px;color:var(--fst-muted);margin:2px 0 0">Remplissez les informations de la salle</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" style="padding:22px">
+                    <input type="hidden" name="id" id="salleId">
+                    <div class="mb-3">
+                        <label class="fst-form-label">Nom / Numéro de la salle</label>
+                        <input type="text" name="nom" id="salleNom" class="fst-input"
+                               placeholder="Ex : Salle B12" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fst-form-label">Capacité</label>
+                        <input type="number" name="capacite" id="salleCapacite" class="fst-input" placeholder="Ex : 40" required min="1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="fst-form-label">Type d'espace</label>
+                        <select name="type" id="salleType" class="fst-input">
+                            <option value="TD">Salle de TD</option>
+                            <option value="TP">Laboratoire TP</option>
+                            <option value="AMPHI">Amphithéâtre</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer" style="padding:14px 22px;border-top:1px solid var(--fst-border);gap:8px">
+                    <button type="button" class="fst-btn fst-btn-outline" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="fst-btn fst-btn-primary"><i class="bi bi-check2"></i> Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Toast container -->
+<div id="toastContainer" style="position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px"></div>
+
+<script th:inline="javascript">
+    let modalInstance;
+    document.addEventListener('DOMContentLoaded', function () {
+        const el = document.getElementById('modalAddSalle');
+        modalInstance = new bootstrap.Modal(el);
+
+        // Reset modal à la fermeture
+        el.addEventListener('hidden.bs.modal', function () {
+            document.getElementById('modalTitle').textContent = 'Nouvelle salle';
+            document.getElementById('salleId').value = '';
+            document.getElementById('salleNom').value = '';
+            document.getElementById('salleCapacite').value = '';
+            document.getElementById('salleType').value = 'TD';
+        });
+
+        // Compteur initial
+        updateCount();
+
+        // Flash messages depuis Thymeleaf → toast automatique au chargement
+        const flashMsg  = /*[[${toastMsg}]]*/ null;
+        const flashType = /*[[${toastType}]]*/ 'success';
+        if (flashMsg) afficherToast(flashMsg, flashType);
+
+        // Aussi les alertes classiques si présentes
+        const successEl = document.querySelector('.fst-alert.fst-alert-success');
+        const dangerEl  = document.querySelector('.fst-alert.fst-alert-danger');
+        if (successEl) { afficherToast(successEl.textContent.trim(), 'success'); successEl.style.display = 'none'; }
+        if (dangerEl)  { afficherToast(dangerEl.textContent.trim(), 'danger'); }
+    });
+
+    function updateCount() {
+        const rows = document.querySelectorAll('.fst-table tbody tr:not([style*="display:none"])');
+        const el = document.getElementById('countSalles');
+        if (el) el.textContent = rows.length + ' salle(s)';
+    }
+
+    // ── Recherche/filtre salles (hors formulaire) ───────────────────────
+    function filtrerSalles(query) {
+        const q = query.toLowerCase().trim();
+        let count = 0;
+        document.querySelectorAll('.fst-table tbody tr').forEach(tr => {
+            const nom = tr.querySelector('td:nth-child(2)')?.textContent.toLowerCase() || '';
+            const visible = !q || nom.includes(q);
+            tr.style.display = visible ? '' : 'none';
+            if (visible && tr.cells.length > 1) count++;
+        });
+        const el = document.getElementById('countSalles');
+        if (el) el.textContent = count + ' salle(s)';
+    }
+
+    // ── Ouvrir modale modification ──────────────────────────────────────
+    function openEditModal(btn) {
+        document.getElementById('modalTitle').textContent = 'Modifier : ' + btn.dataset.nom;
+        document.getElementById('salleId').value      = btn.dataset.id;
+        document.getElementById('salleNom').value     = btn.dataset.nom;
+        document.getElementById('salleCapacite').value = btn.dataset.capacite;
+        document.getElementById('salleType').value    = btn.dataset.type;
+        modalInstance.show();
+    }
+
+    // ── Anti-doublon avant soumission ───────────────────────────────────
+    document.querySelector('#modalAddSalle form')?.addEventListener('submit', function (e) {
+        const nomVal  = document.getElementById('salleNom').value.trim();
+        const capVal  = document.getElementById('salleCapacite').value;
+        const isModif = !!document.getElementById('salleId').value;
+
+        if (!nomVal) {
+            e.preventDefault();
+            afficherToast('Veuillez saisir un nom pour la salle.', 'danger');
+            return;
+        }
+
+        if (!isModif) {
+            const rows = document.querySelectorAll('.fst-table tbody tr');
+            for (const tr of rows) {
+                const nomTd = tr.querySelector('td:nth-child(2)')?.textContent.trim();
+                const capTd = tr.querySelector('td:nth-child(3)')?.textContent.replace(/\D/g, '');
+                if (nomTd && nomTd.toLowerCase() === nomVal.toLowerCase() && capTd === String(capVal)) {
+                    e.preventDefault();
+                    afficherToast('🚫 Cette salle (' + nomTd + ', ' + capVal + ' places) existe déjà !', 'danger');
+                    return;
+                }
+            }
+        }
+    });
+
+    // ── Toast notifications ────────────────────────────────────────────
+    function afficherToast(message, type) {
+        const colors = {
+            success: { bg: 'var(--fst-green-lt)', color: '#065F46', border: '#A7F3D0', icon: 'bi-check-circle-fill' },
+            danger:  { bg: 'var(--fst-red-lt)',   color: '#991B1B', border: '#FECACA', icon: 'bi-exclamation-triangle-fill' },
+            warning: { bg: 'var(--fst-amber-lt)', color: '#92400E', border: '#FDE68A', icon: 'bi-exclamation-circle-fill' }
+        };
+        const c = colors[type] || colors.success;
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            background:${c.bg};color:${c.color};border:1px solid ${c.border};
+            border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;
+            font-size:13.5px;font-family:'Inter',sans-serif;font-weight:500;
+            box-shadow:0 4px 16px rgba(0,0,0,.1);min-width:260px;max-width:380px;
+            animation:slideIn .2s ease;
+        `;
+        toast.innerHTML = `<i class="bi ${c.icon}" style="font-size:16px;flex-shrink:0"></i><span>${message}</span>`;
+        document.getElementById('toastContainer').appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity .3s'; setTimeout(() => toast.remove(), 300); }, 4000);
+    }
+
+    // Flash messages → toast auto
+    document.addEventListener('DOMContentLoaded', function () {
+        const successEl = document.querySelector('.fst-alert.fst-alert-success');
+        const dangerEl  = document.querySelector('.fst-alert.fst-alert-danger');
+        if (successEl) {
+            afficherToast(successEl.textContent.trim(), 'success');
+            successEl.style.display = 'none';
+        }
+        if (dangerEl) {
+            afficherToast(dangerEl.textContent.trim(), 'danger');
+        }
+    });
+</script>
+<style>
+@keyframes slideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+</style>
+</body>
+</html>

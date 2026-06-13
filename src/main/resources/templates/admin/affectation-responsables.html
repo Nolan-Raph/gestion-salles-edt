@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FST Settat | Affectation Responsables</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --fst-navy:#1B3A6B; --fst-blue:#2563EB; --fst-blue-lt:#EFF4FF;
+            --fst-green:#059669; --fst-green-lt:#ECFDF5;
+            --fst-red:#DC2626; --fst-red-lt:#FEF2F2;
+            --fst-surface:#F8FAFF; --fst-card:#FFFFFF;
+            --fst-border:#E2E8F4; --fst-muted:#64748B; --fst-text:#1E293B;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--fst-surface); color: var(--fst-text); margin: 0; }
+        .page-header { background: var(--fst-card); border-bottom: 1px solid var(--fst-border); padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--fst-navy); }
+        .page-subtitle { font-size: 13px; color: var(--fst-muted); margin-top: 2px; }
+        .page-content { padding: 28px 32px; max-width: 600px; margin: 0 auto; }
+        .fst-panel { background: var(--fst-card); border: 1px solid var(--fst-border); border-radius: 12px; overflow: hidden; }
+        .fst-panel-header { padding: 16px 22px; border-bottom: 1px solid var(--fst-border); }
+        .fst-panel-title { font-size: 14px; font-weight: 600; color: var(--fst-text); display: flex; align-items: center; gap: 8px; }
+        .fst-panel-title i { color: var(--fst-blue); }
+        .fst-panel-body { padding: 22px; }
+        .fst-form-label { font-size: 12px; font-weight: 600; color: var(--fst-muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 5px; display: block; }
+        .fst-btn { height: 40px; padding: 0 22px; border-radius: 8px; font-size: 14px; font-weight: 600; font-family: 'Inter', sans-serif; display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer; transition: all .15s; }
+        .fst-btn-primary { background: var(--fst-blue); color: #fff; }
+        .fst-btn-primary:hover { background: #1d4ed8; }
+        .fst-btn-outline { background: transparent; color: var(--fst-text); border: 1px solid var(--fst-border); }
+        .fst-btn-outline:hover { background: var(--fst-surface); }
+        .fst-alert { padding: 12px 16px; border-radius: 10px; font-size: 13.5px; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .fst-alert-success { background: var(--fst-green-lt); color: #065F46; border: 1px solid #A7F3D0; }
+        .fst-alert-danger   { background: var(--fst-red-lt); color: #991B1B; border: 1px solid #FECACA; }
+        .select2-container--bootstrap-5 .select2-selection { min-height: 38px !important; border-color: var(--fst-border) !important; border-radius: 8px !important; font-family: 'Inter', sans-serif !important; }
+        .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered { font-family: 'Inter', sans-serif !important; font-size: 13.5px !important; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{responsable_pedagogique/navbar :: header}"></div>
+
+<div class="page-header">
+    <div>
+        <div class="page-title"><i class="bi bi-person-badge-fill me-2" style="color:var(--fst-blue)"></i>Affectation des responsables</div>
+        <div class="page-subtitle">Assignez un responsable pédagogique à une filière</div>
+    </div>
+    <a th:href="@{/admin/dashboard(tab='acad')}" class="fst-btn fst-btn-outline" style="height:36px;font-size:13px">
+        <i class="bi bi-arrow-left"></i> Retour au dashboard
+    </a>
+</div>
+
+<div class="page-content">
+
+    <div th:if="${success}" class="fst-alert fst-alert-success">
+        <i class="bi bi-check-circle-fill fs-5"></i><span th:text="${success}"></span>
+    </div>
+    <div th:if="${error}" class="fst-alert fst-alert-danger">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i><span th:text="${error}"></span>
+    </div>
+
+    <div class="fst-panel">
+        <div class="fst-panel-header">
+            <div class="fst-panel-title"><i class="bi bi-person-check-fill"></i> Nouvelle affectation</div>
+        </div>
+        <div class="fst-panel-body">
+            <form th:action="@{/admin/affectation-responsables/save}" method="post">
+                <div class="mb-4">
+                    <label class="fst-form-label">Filière</label>
+                    <select name="filiereId" id="selFiliere" required>
+                        <option value="">Rechercher une filière…</option>
+                        <option th:each="f : ${filieres}" th:value="${f.id}" th:text="${f.nom}"></option>
+                    </select>
+                </div>
+                <div class="mb-5">
+                    <label class="fst-form-label">Responsable / Enseignant</label>
+                    <select name="userId" id="selUser" required>
+                        <option value="">Rechercher un utilisateur…</option>
+                        <option th:each="r : ${responsables}" th:value="${r.id}"
+                                th:text="${r.prenom + ' ' + r.nom}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="fst-btn fst-btn-primary w-100">
+                    <i class="bi bi-check2-circle"></i> Confirmer l'affectation
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+$(document).ready(function () {
+    const s2 = { theme: 'bootstrap-5', width: '100%', language: { noResults: () => 'Aucun résultat' } };
+    $('#selFiliere, #selUser').select2(s2);
+});
+</script>
+</body>
+</html>

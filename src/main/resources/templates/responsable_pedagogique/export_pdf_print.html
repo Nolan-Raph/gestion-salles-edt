@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport Direction - FST Settat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            .no-print { display: none; }
+            body { background-color: #fff; font-size: 14px; }
+        }
+    </style>
+</head>
+<body class="bg-white p-5" onload="window.print();">
+
+    <div class="container text-center no-print mb-4">
+        <button onclick="window.print();" class="btn btn-primary btn-lg">Imprimer / Enregistrer en PDF</button>
+        <a th:href="@{/responsable_pedagogique/dashboard}" class="btn btn-secondary btn-lg ms-2">Retour au Dashboard</a>
+        <hr>
+    </div>
+
+    <div class="row align-items-center mb-5 border-bottom pb-3">
+        <div class="col-8 text-start">
+            <h5 class="fw-bold mb-1">Université Hassan 1er</h5>
+            <h6 class="text-muted mb-0">Faculté des Sciences et Techniques (FST) - Settat</h6>
+            <small class="text-secondary">Système de Gestion des Salles et Emplois du Temps</small>
+        </div>
+        <div class="col-4 text-end">
+            <p class="mb-0 small fw-bold">Rapport de Disponibilité</p>
+            <p class="text-muted small" th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy HH:mm')}">Date</p>
+        </div>
+    </div>
+
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-uppercase text-dark border-bottom d-inline-block pb-2">Rapport Statistique Spécial Direction</h2>
+        <p class="text-muted mt-2">Document récapitulatif de l'état d'occupation et d'utilisation des locaux pédagogiques</p>
+    </div>
+
+    <h4 class="fw-bold text-primary mb-3">1. Indicateurs de Performance (KPI)</h4>
+    <table class="table table-bordered align-middle mb-5">
+        <thead class="table-light">
+            <tr>
+                <th>Indicateur Pédagogique</th>
+                <th class="text-center">Valeur Actuelle</th>
+                <th>Commentaire / Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Capacité Logistique Globale</strong></td>
+                <td class="text-center fw-bold" th:text="${totalSalles}">0</td>
+                <td>Salles opérationnelles et référencées dans le catalogue technique.</td>
+            </tr>
+            <tr>
+                <td><strong>Volume de Cours Dispensés</strong></td>
+                <td class="text-center fw-bold text-success" th:text="${totalHeures} + ' h'">0 h</td>
+                <td>Cumul des heures de cours effectivement validées et planifiées.</td>
+            </tr>
+            <tr>
+                <td><strong>Taux Moyen d'Occupation</strong></td>
+                <td class="text-center fw-bold text-primary" th:text="${tauxOccupation} + ' %'">0 %</td>
+                <td>Rapport global d'occupation sur la plage horaire institutionnelle.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h4 class="fw-bold text-primary mb-3">2. Analyse Évolutive des Taux d'Occupation</h4>
+    <div class="row text-center mb-5 g-3">
+        <div class="col-4">
+            <div class="border p-3 rounded bg-light">
+                <small class="text-muted uppercase fw-bold">Échelle Journalière</small>
+                <h3 class="fw-bold text-info mt-1" th:text="${tauxJour} + ' %'">0 %</h3>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="border p-3 rounded bg-light">
+                <small class="text-muted uppercase fw-bold">Échelle Hebdomadaire</small>
+                <h3 class="fw-bold text-primary mt-1" th:text="${tauxSemaine} + ' %'">0 %</h3>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="border p-3 rounded bg-light">
+                <small class="text-muted uppercase fw-bold">Échelle Mensuelle</small>
+                <h3 class="fw-bold text-success mt-1" th:text="${tauxMois} + ' %'">0 %</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5 pt-5">
+        <div class="col-6 text-start">
+            <p class="small text-muted">Édité par : <span class="fw-bold text-dark" th:text="${adminName}">Responsable</span></p>
+        </div>
+        <div class="col-6 text-end">
+            <p class="small text-muted mb-5">Visa de la Direction Générale</p>
+            <div class="mt-4"><small class="text-muted">___________________________</small></div>
+        </div>
+    </div>
+
+</body>
+</html>

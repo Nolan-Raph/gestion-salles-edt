@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FST Settat | Mon Planning</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --fst-navy:#1B3A6B; --fst-blue:#2563EB; --fst-blue-lt:#EFF4FF;
+            --fst-amber:#F59E0B; --fst-green:#059669; --fst-red:#DC2626;
+            --fst-surface:#F8FAFF; --fst-card:#FFFFFF;
+            --fst-border:#E2E8F4; --fst-muted:#64748B; --fst-text:#1E293B;
+        }
+        * { box-sizing:border-box; }
+        body { font-family:'Inter',sans-serif; background:var(--fst-surface); color:var(--fst-text); margin:0; }
+        .student-nav { background:var(--fst-navy); height:58px; display:flex; align-items:center; padding:0 28px; position:sticky; top:0; z-index:200; box-shadow:0 2px 12px rgba(27,58,107,.2); justify-content:space-between; }
+        .student-nav-brand { display:flex; align-items:center; gap:10px; }
+        .student-nav-icon { width:34px; height:34px; background:var(--fst-blue); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; }
+        .student-nav-title { color:#fff; font-weight:700; font-size:14px; }
+        .student-nav-title span { font-weight:300; opacity:.5; margin-left:4px; }
+        .btn-logout { height:34px; padding:0 14px; border-radius:8px; background:rgba(239,68,68,.15); color:#FCA5A5; border:1px solid rgba(239,68,68,.25); font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px; text-decoration:none; transition:all .15s; }
+        .btn-logout:hover { background:rgba(239,68,68,.25); color:#fff; }
+        .page-header { background:var(--fst-card); border-bottom:1px solid var(--fst-border); padding:18px 32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; }
+        .page-title { font-size:18px; font-weight:700; color:var(--fst-navy); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+        .groupe-badge { background:var(--fst-blue-lt); color:var(--fst-blue); border:1px solid #BFDBFE; padding:3px 12px; border-radius:20px; font-size:12.5px; font-weight:600; }
+        .page-content { padding:24px 32px; max-width:1300px; margin:0 auto; }
+        .fst-panel { background:var(--fst-card); border:1px solid var(--fst-border); border-radius:12px; overflow:hidden; }
+        .fst-panel-body { padding:20px; }
+        .fst-btn { height:36px; padding:0 16px; border-radius:8px; font-size:13px; font-weight:600; font-family:'Inter',sans-serif; display:inline-flex; align-items:center; gap:7px; border:none; cursor:pointer; transition:all .15s; text-decoration:none; }
+        .fst-btn-outline { background:transparent; color:var(--fst-text); border:1px solid var(--fst-border); }
+        .fst-btn-red { background:var(--fst-red); color:#fff; }
+        .fst-btn-red:hover { background:#b91c1c; color:#fff; }
+        .no-group-state { text-align:center; padding:60px 20px; }
+        .fc .fc-button-primary { background:var(--fst-blue) !important; border-color:var(--fst-blue) !important; font-family:'Inter',sans-serif !important; font-size:12.5px !important; font-weight:600 !important; }
+        .fc .fc-button-primary:hover { background:#1d4ed8 !important; }
+        .fc .fc-button-primary:not(:disabled).fc-button-active { background:var(--fst-navy) !important; border-color:var(--fst-navy) !important; }
+        .fc .fc-col-header-cell-cushion { font-family:'Inter',sans-serif; font-size:13px; font-weight:600; color:var(--fst-navy); text-decoration:none; }
+        .fc .fc-timegrid-slot-label { font-family:'Inter',sans-serif; font-size:11.5px; color:var(--fst-muted); }
+        .fc-theme-standard td, .fc-theme-standard th { border-color:var(--fst-border) !important; }
+        .fc .fc-toolbar-title { font-family:'Inter',sans-serif; font-size:16px; font-weight:700; color:var(--fst-navy); }
+        .fst-alert { padding:12px 16px; border-radius:10px; font-size:13.5px; display:flex; align-items:center; gap:10px; margin-bottom:18px; background:#FFFBEB; color:#92400E; border:1px solid #FDE68A; }
+
+        /* ══ Zone PDF ══ */
+        #pdfZone { display:none; }
+        @media print {
+            body * { visibility:hidden; }
+            #pdfZone, #pdfZone * { visibility:visible; }
+            #pdfZone { display:block !important; position:fixed; top:0; left:0; width:100%; }
+            .student-nav, .page-header, .fst-btn, .no-print { display:none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="student-nav no-print">
+    <div class="student-nav-brand">
+        <div class="student-nav-icon">🎓</div>
+        <div class="student-nav-title">FST Settat <span>| Portail Étudiant</span></div>
+    </div>
+    <a th:href="@{/salles/planning}"
+       style="height:34px;padding:0 14px;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:600;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:6px;text-decoration:none;margin-right:10px"
+       onmouseover="this.style.background='rgba(255,255,255,.2)'"
+       onmouseout="this.style.background='rgba(255,255,255,.1)'">
+        <i class="bi bi-calendar3-week"></i> Occupation salles
+    </a>
+    <a th:href="@{/logout}" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Déconnexion</a>
+</nav>
+
+<div th:if="${error}" style="padding:14px 32px">
+    <div class="fst-alert"><i class="bi bi-exclamation-triangle-fill fs-5"></i><span th:text="${error}"></span></div>
+</div>
+
+<div th:if="${groupeId != null}">
+    <div class="page-header no-print">
+        <div class="page-title">
+            <i class="bi bi-calendar3" style="color:var(--fst-blue)"></i>
+            Mon planning académique
+            <span class="groupe-badge" th:text="${groupeNom}"></span>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a th:href="@{'/public/export/ical/groupe/' + ${groupeId}}" class="fst-btn fst-btn-outline">
+                <i class="bi bi-phone-vibrate-fill"></i> Synchro iCal
+            </a>
+            <button id="btnExportPDF" class="fst-btn fst-btn-red">
+                <i class="bi bi-file-earmark-pdf-fill"></i> Exporter PDF
+            </button>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <input type="hidden" id="studentGroupeId"  th:value="${groupeId}"/>
+        <input type="hidden" id="studentNiveauId"  th:value="${niveauId}"/>
+        <input type="hidden" id="studentNiveauNom" th:value="${niveauIntitule}"/>
+        <input type="hidden" id="studentFiliere"   th:value="${filiereNom}"/>
+        <input type="hidden" id="studentGroupe"    th:value="${groupeNom}"/>
+        <div class="fst-panel">
+            <div class="fst-panel-body">
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:if="${groupeId == null}" class="page-content">
+    <div class="fst-panel">
+        <div class="fst-panel-body">
+            <div class="no-group-state">
+                <i class="bi bi-person-dash" style="font-size:56px;display:block;margin-bottom:16px;opacity:.35"></i>
+                <h4 style="font-weight:700;color:var(--fst-navy);margin-bottom:10px">Classe non assignée</h4>
+                <p style="color:var(--fst-muted);font-size:14px;max-width:400px;margin:0 auto">
+                    Votre inscription dans un groupe de TD/TP est en cours de validation par le service de scolarité.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ Zone PDF — contenu propre, sans navigation ══ -->
+<div id="pdfZone">
+    <!-- En-tête FST -->
+    <div style="text-align:center;padding:14px 0 10px;border-bottom:3px solid #1B3A6B;margin-bottom:14px">
+        <div style="font-size:20px;font-weight:800;color:#1B3A6B;font-family:'Inter',sans-serif">
+            Faculté des Sciences et Techniques — Settat
+        </div>
+        <div style="font-size:12.5px;color:#64748B;margin-top:3px;font-family:'Inter',sans-serif">
+            Emploi du temps étudiant — Année académique <span id="pdfAnnee"></span>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:#2563EB;margin-top:3px;font-family:'Inter',sans-serif">
+            <span id="pdfNiveauPDF"></span> — <span id="pdfFilierePDF"></span>
+        </div>
+        <div style="font-size:12px;color:#64748B;margin-top:2px;font-family:'Inter',sans-serif">
+            Groupe : <strong id="pdfGroupePDF"></strong> &nbsp;|&nbsp; Semaine du <span id="pdfSemainePDF"></span>
+        </div>
+    </div>
+
+    <!-- Tableau des matières (2 colonnes) -->
+    <div style="margin-bottom:14px">
+        <div style="font-size:12px;font-weight:700;color:#1B3A6B;font-family:'Inter',sans-serif;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">
+            Modules du semestre
+        </div>
+        <table id="pdfTableMatieres" style="width:100%;border-collapse:collapse;font-family:'Inter',sans-serif;font-size:11.5px">
+            <thead>
+                <tr style="background:#EFF4FF">
+                    <th style="padding:6px 10px;border:1px solid #E2E8F4;text-align:left;font-weight:600;color:#1B3A6B">Matière</th>
+                    <th style="padding:6px 10px;border:1px solid #E2E8F4;text-align:left;font-weight:600;color:#1B3A6B">Code</th>
+                    <th style="padding:6px 10px;border:1px solid #E2E8F4;text-align:left;font-weight:600;color:#1B3A6B">Matière</th>
+                    <th style="padding:6px 10px;border:1px solid #E2E8F4;text-align:left;font-weight:600;color:#1B3A6B">Code</th>
+                </tr>
+            </thead>
+            <tbody id="pdfMatieresBody"></tbody>
+        </table>
+    </div>
+
+    <!-- Calendrier PDF sans navigation -->
+    <div id="calendarPDF"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="/js/calendar-etudiant.js"></script>
+<script th:inline="javascript">
+// Matières injectées par le contrôleur (si disponibles)
+const matieresEtudiant = /*[[${matieres}]]*/ [];
+
+document.getElementById('btnExportPDF')?.addEventListener('click', function () {
+    const groupeId  = document.getElementById('studentGroupeId')?.value;
+    const niveauNom = document.getElementById('studentNiveauNom')?.value || '';
+    const filiere   = document.getElementById('studentFiliere')?.value || '';
+    const groupe    = document.getElementById('studentGroupe')?.value || '';
+
+    // En-tête dates
+    const now   = new Date();
+    const lundi = new Date(now); lundi.setDate(now.getDate() - now.getDay() + 1);
+    const vendr = new Date(lundi); vendr.setDate(lundi.getDate() + 4);
+    const fmt   = d => d.toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+    const annee = lundi.getFullYear() + '–' + (lundi.getFullYear() + 1);
+
+    document.getElementById('pdfAnnee').textContent    = annee;
+    document.getElementById('pdfNiveauPDF').textContent = niveauNom;
+    document.getElementById('pdfFilierePDF').textContent = filiere;
+    document.getElementById('pdfGroupePDF').textContent  = groupe;
+    document.getElementById('pdfSemainePDF').textContent = fmt(lundi) + ' au ' + fmt(vendr);
+
+    // Le tableau des matières sera rempli dynamiquement après récupération des séances
+    const tbody = document.getElementById('pdfMatieresBody');
+    tbody.innerHTML = '<tr><td colspan="4" style="padding:8px;color:#64748B;text-align:center">Chargement des matières…</td></tr>';
+
+    // Afficher la zone PDF et rendre le calendrier
+    const pdfZone = document.getElementById('pdfZone');
+    pdfZone.style.display = 'block';
+
+    // Récupérer les events du calendrier principal depuis l'API
+    const niveauId = document.getElementById('studentNiveauId')?.value;
+    fetch(`/etudiant/planning/api/seances?groupeId=${groupeId}&niveauId=${niveauId}`)
+        .then(r => r.json())
+        .then(events => {
+            // ── Tableau matières dynamique : extraire depuis extendedProps ──
+            const matieresVues = {};
+            events.forEach(ev => {
+                const p = ev.extendedProps || {};
+                // Priorité : extendedProps.matiereNom + matiereCode (injectés par le contrôleur)
+                const nom  = p.matiereNom  || (ev.title ? ev.title.split('\n')[0].replace(/\[.*?\]/g,'').replace(/\(.*?\)/g,'').trim() : '');
+                const code = p.matiereCode || '';
+                if (nom && !matieresVues[nom]) {
+                    matieresVues[nom] = { nom, code };
+                }
+            });
+            const matieresDynamiques = Object.values(matieresVues);
+            const tbody = document.getElementById('pdfMatieresBody');
+            tbody.innerHTML = '';
+            if (matieresDynamiques.length > 0) {
+                for (let i = 0; i < matieresDynamiques.length; i += 2) {
+                    const m1 = matieresDynamiques[i];
+                    const m2 = matieresDynamiques[i + 1] || null;
+                    const tr = document.createElement('tr');
+                    tr.style.background = i % 4 === 0 ? '#FAFCFF' : '#fff';
+                    tr.innerHTML = `
+                        <td style="padding:5px 10px;border:1px solid #E2E8F4">${m1.nom}</td>
+                        <td style="padding:5px 10px;border:1px solid #E2E8F4;font-family:monospace;font-size:11px;color:#2563EB">${m1.code}</td>
+                        <td style="padding:5px 10px;border:1px solid #E2E8F4">${m2 ? m2.nom : ''}</td>
+                        <td style="padding:5px 10px;border:1px solid #E2E8F4;font-family:monospace;font-size:11px;color:#2563EB">${m2 ? m2.code : ''}</td>`;
+                    tbody.appendChild(tr);
+                }
+            } else {
+                tbody.innerHTML = '<tr><td colspan="4" style="padding:8px;color:#64748B;text-align:center">Aucune séance cette semaine</td></tr>';
+            }
+
+            const calPDF = new FullCalendar.Calendar(document.getElementById('calendarPDF'), {
+                initialView: 'timeGridWeek',
+                initialDate: lundi,
+                locale: 'fr',
+                slotMinTime: '08:00:00', slotMaxTime: '18:30:00',
+                allDaySlot: false, weekends: false, editable: false,
+                headerToolbar: false,
+                contentHeight: 'auto',
+                expandRows: true,
+                events: events
+            });
+            // Forcer largeur A4 paysage pour que vendredi soit visible
+            const pdfCal = document.getElementById('calendarPDF');
+            pdfCal.style.width = '1100px';
+            document.getElementById('pdfZone').style.width = '1100px';
+            calPDF.render();
+
+            setTimeout(() => {
+                html2pdf().set({
+                    margin: [6, 6, 6, 6],
+                    filename: 'Planning_' + (groupe || 'Etudiant').replace(/\s+/g,'_') + '.pdf',
+                    image: { type:'jpeg', quality:0.97 },
+                    html2canvas: { scale:2, useCORS:true, scrollY:0 },
+                    jsPDF: { unit:'mm', format:'a4', orientation:'landscape' }
+                }).from(pdfZone).save().then(() => {
+                    pdfZone.style.display = 'none';
+                    calPDF.destroy();
+                });
+            }, 700);
+        });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+version: '3.9'
+
+# ─────────────────────────────────────────────────────────────────────────
+# FST Settat — Gestion Salles & Emplois du Temps
+# Lancer avec : docker-compose up --build
+# Arrêter avec : docker-compose down
+# Arrêter + supprimer les données : docker-compose down -v
+# ─────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Base de données MySQL ──────────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: fst_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: fst_root_2025
+      MYSQL_DATABASE: fst_gestion_emplois
+      MYSQL_USER: fst_user
+      MYSQL_PASSWORD: fst_password_2025
+    ports:
+      - "3307:3306"         # 3307 côté hôte pour éviter conflit avec XAMPP local
+    volumes:
+      - mysql_data:/var/lib/mysql    # persistance des données
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro   # script init optionnel
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pfst_root_2025"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - fst_network
+
+  # ── Application Spring Boot ────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fst_app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy    # attend que MySQL soit prêt avant de démarrer
+    environment:
+      # Profil Spring actif → charge application-docker.properties
+      SPRING_PROFILES_ACTIVE: docker
+
+      # Connexion BDD (surcharge application-docker.properties)
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/fst_gestion_emplois?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: fst_user
+      SPRING_DATASOURCE_PASSWORD: fst_password_2025
+
+      # Hibernate
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "false"
+
+      # Email (injecté depuis l'environnement ou .env)
+      SPRING_MAIL_USERNAME: ${MAIL_USERNAME:-raphaelnolan04@gmail.com}
+      SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD:-vegwxglxtlswlmxo}
+
+      # Options JVM
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+    ports:
+      - "8080:8080"
+    networks:
+      - fst_network
+
+# ── Volumes persistants ────────────────────────────────────────────────
+volumes:
+  mysql_data:
+    driver: local
+
+# ── Réseau interne ─────────────────────────────────────────────────────
+networks:
+  fst_network:
+    driver: bridge

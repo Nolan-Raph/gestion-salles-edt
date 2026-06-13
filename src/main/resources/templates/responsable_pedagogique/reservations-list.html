@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FST Settat | Validation des Réservations</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --fst-navy:#1B3A6B; --fst-blue:#2563EB; --fst-blue-lt:#EFF4FF;
+            --fst-green:#059669; --fst-green-lt:#ECFDF5;
+            --fst-amber:#F59E0B; --fst-amber-lt:#FFFBEB;
+            --fst-red:#DC2626; --fst-red-lt:#FEF2F2;
+            --fst-surface:#F8FAFF; --fst-card:#FFFFFF;
+            --fst-border:#E2E8F4; --fst-muted:#64748B; --fst-text:#1E293B;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--fst-surface); color: var(--fst-text); margin: 0; }
+        .page-header { background: var(--fst-card); border-bottom: 1px solid var(--fst-border); padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--fst-navy); }
+        .page-subtitle { font-size: 13px; color: var(--fst-muted); margin-top: 2px; }
+        .page-content { padding: 28px 32px; max-width: 1300px; margin: 0 auto; }
+
+        .fst-panel { background: var(--fst-card); border: 1px solid var(--fst-border); border-radius: 12px; overflow: hidden; }
+        .fst-panel-header { padding: 16px 22px; border-bottom: 1px solid var(--fst-border); display: flex; align-items: center; justify-content: space-between; }
+        .fst-panel-title { font-size: 14px; font-weight: 600; color: var(--fst-text); display: flex; align-items: center; gap: 8px; }
+        .fst-panel-title i { color: var(--fst-blue); }
+
+        .fst-table { width: 100%; border-collapse: collapse; }
+        .fst-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--fst-muted); font-weight: 600; padding: 10px 20px; background: var(--fst-surface); border-bottom: 1px solid var(--fst-border); text-align: left; }
+        .fst-table td { padding: 14px 20px; border-bottom: 1px solid var(--fst-border); font-size: 13.5px; vertical-align: middle; }
+        .fst-table tr:last-child td { border-bottom: none; }
+        .fst-table tbody tr:hover td { background: #FAFCFF; }
+
+        .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .status-attente { background: var(--fst-amber-lt); color: #92400E; border: 1px solid #FDE68A; }
+        .status-validee { background: var(--fst-green-lt); color: #065F46; border: 1px solid #A7F3D0; }
+        .status-refusee { background: var(--fst-red-lt); color: #991B1B; border: 1px solid #FECACA; }
+
+        .fst-btn { height: 34px; padding: 0 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; font-family: 'Inter', sans-serif; display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer; transition: all .15s; }
+        .fst-btn-success { background: var(--fst-green); color: #fff; }
+        .fst-btn-success:hover { background: #047857; }
+        .fst-btn-danger-outline { background: transparent; color: var(--fst-red); border: 1px solid #FECACA; }
+        .fst-btn-danger-outline:hover { background: var(--fst-red-lt); }
+        .fst-btn-primary { background: var(--fst-blue); color: #fff; }
+        .fst-btn-primary:hover { background: #1d4ed8; }
+        .fst-btn-outline { background: transparent; color: var(--fst-text); border: 1px solid var(--fst-border); }
+        .fst-btn-outline:hover { background: var(--fst-surface); }
+
+        .fst-input { width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--fst-border); border-radius: 8px; font-size: 13.5px; font-family: 'Inter', sans-serif; color: var(--fst-text); background: var(--fst-card); transition: border-color .15s, box-shadow .15s; }
+        .fst-input:focus { outline: none; border-color: var(--fst-blue); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+        textarea.fst-input { height: auto; padding: 10px 12px; }
+        .fst-form-label { font-size: 12px; font-weight: 600; color: var(--fst-muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 5px; display: block; }
+
+        .prof-cell { display: flex; align-items: center; gap: 10px; }
+        .prof-av { width: 32px; height: 32px; border-radius: 8px; background: var(--fst-blue-lt); color: var(--fst-blue); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+        .prof-name { font-weight: 600; font-size: 13.5px; }
+        .prof-email { font-size: 12px; color: var(--fst-muted); }
+
+        .salle-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 600; background: var(--fst-blue-lt); color: var(--fst-blue); }
+
+        .fst-alert { padding: 12px 16px; border-radius: 10px; font-size: 13.5px; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .fst-alert-success { background: var(--fst-green-lt); color: #065F46; border: 1px solid #A7F3D0; }
+        .fst-alert-danger  { background: var(--fst-red-lt);   color: #991B1B; border: 1px solid #FECACA; }
+        .fst-alert-warning { background: var(--fst-amber-lt); color: #92400E; border: 1px solid #FDE68A; }
+        .d-none { display: none !important; }
+
+        .count-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; background: var(--fst-blue-lt); color: var(--fst-blue); border: 1px solid #BFDBFE; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{responsable_pedagogique/navbar :: header}"></div>
+
+<div class="page-header">
+    <div>
+        <div class="page-title"><i class="bi bi-calendar-check-fill me-2" style="color:var(--fst-blue)"></i>Validation des réservations</div>
+        <div class="page-subtitle">Traitez les demandes de salles soumises par les enseignants</div>
+    </div>
+    <div class="count-badge">
+        <i class="bi bi-inbox-fill"></i>
+        <span th:text="${lesReservations.size()}">0</span> demande(s) au total
+    </div>
+</div>
+
+<div class="page-content">
+
+    <div id="apiAlert" class="fst-alert d-none"></div>
+
+    <div class="fst-panel">
+        <div class="fst-panel-header">
+            <div class="fst-panel-title"><i class="bi bi-list-check"></i> Toutes les demandes</div>
+        </div>
+        <table class="fst-table">
+            <thead>
+                <tr>
+                    <th>Date & horaire</th>
+                    <th>Enseignant</th>
+                    <th>Salle</th>
+                    <th>Motif</th>
+                    <th>Statut</th>
+                    <th style="text-align:center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${lesReservations == null or lesReservations.empty}">
+                    <td colspan="6" class="text-center py-5" style="color:var(--fst-muted)">
+                        <i class="bi bi-inbox" style="font-size:32px;display:block;margin-bottom:10px;opacity:.4"></i>
+                        Aucune demande de réservation enregistrée.
+                    </td>
+                </tr>
+                <tr th:each="res : ${lesReservations}">
+                    <td>
+                        <div style="font-weight:600;font-size:13.5px" th:text="${res.dateReservation}"></div>
+                        <div style="font-size:12px;color:var(--fst-muted);margin-top:3px;font-family:monospace"
+                             th:text="${res.heureDebut} + ' → ' + ${res.heureFin}"></div>
+                    </td>
+                    <td>
+                        <div class="prof-cell">
+                            <div class="prof-av"
+                                 th:text="${#strings.substring(res.enseignant.user.nom,0,1) + #strings.substring(res.enseignant.user.prenom ?: 'X',0,1)}">AB</div>
+                            <div>
+                                <div class="prof-name" th:text="${res.enseignant.user.nom}"></div>
+                                <div class="prof-email" th:text="${res.enseignant.user.username}"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="salle-tag">
+                            <i class="bi bi-door-open-fill"></i>
+                            <span th:text="${res.salle.nom}"></span>
+                        </div>
+                    </td>
+                    <td style="max-width:200px">
+                        <div style="font-size:13px;color:var(--fst-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px"
+                             th:text="${res.motif}" th:title="${res.motif}">—</div>
+                    </td>
+                    <td>
+                        <span th:if="${res.statut == 'EN_ATTENTE'}"    class="status-badge status-attente"><i class="bi bi-hourglass-split"></i> En attente</span>
+                        <span th:if="${res.statut == 'VALIDEE'}"       class="status-badge status-validee"><i class="bi bi-check-circle-fill"></i> Validée</span>
+                        <span th:if="${res.statut == 'REFUSEE'}"       class="status-badge status-refusee"
+                              th:title="${res.motifRefus}" data-bs-toggle="tooltip" style="cursor:help">
+                            <i class="bi bi-x-circle-fill"></i> Refusée
+                        </span>
+                    </td>
+                    <td style="text-align:center">
+                        <div style="display:flex;gap:6px;justify-content:center" th:if="${res.statut == 'EN_ATTENTE'}">
+                            <button class="fst-btn fst-btn-success"
+                                    th:onclick="'validerReservation(' + ${res.id} + ')'">
+                                <i class="bi bi-check-lg"></i> Valider
+                            </button>
+                            <button class="fst-btn fst-btn-danger-outline"
+                                    th:onclick="'ouvrirModaleRefus(' + ${res.id} + ')'">
+                                <i class="bi bi-x-lg"></i> Refuser
+                            </button>
+                        </div>
+                        <span th:if="${res.statut != 'EN_ATTENTE'}"
+                              style="font-size:12px;color:var(--fst-muted);font-weight:600">
+                            <i class="bi bi-lock-fill me-1"></i>Traitée
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modale refus -->
+<div class="modal fade" id="modalRefus" data-bs-backdrop="static" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:14px;border:1px solid var(--fst-border)">
+            <div class="modal-header" style="padding:18px 22px;border-bottom:1px solid var(--fst-border)">
+                <div>
+                    <h5 class="modal-title" style="font-family:'Inter',sans-serif;font-weight:700;font-size:15px;color:var(--fst-red)">
+                        <i class="bi bi-x-circle-fill me-2"></i>Motif du refus
+                    </h5>
+                    <p style="font-size:12px;color:var(--fst-muted);margin:2px 0 0">L'enseignant sera notifié par email</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding:22px">
+                <input type="hidden" id="refusReservationId">
+                <label class="fst-form-label">Raison du refus</label>
+                <textarea class="fst-input" id="textMotifRefus" rows="4"
+                          placeholder="Ex : La salle est déjà réservée pour les examens de rattrapage…" required
+                          style="height:auto;padding:10px 12px;border-radius:8px"></textarea>
+            </div>
+            <div class="modal-footer" style="padding:14px 22px;border-top:1px solid var(--fst-border);gap:8px">
+                <button type="button" class="fst-btn fst-btn-outline" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="fst-btn" onclick="soumettreRefus()"
+                        style="background:var(--fst-red);color:#fff">
+                    <i class="bi bi-x-lg"></i> Confirmer le refus
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+});
+
+let bModalRefus = new bootstrap.Modal(document.getElementById('modalRefus'));
+
+function validerReservation(id) {
+    if (!confirm('Valider cette réservation et la synchroniser dans l\'EDT ?')) return;
+    fetch('/api/reservations/' + id + '/valider', { method: 'PATCH' })
+        .then(async r => {
+            if (r.ok) { afficherAlerte('Réservation validée et ajoutée à l\'emploi du temps.', 'success'); setTimeout(() => location.reload(), 1500); }
+            else       { afficherAlerte(await r.text(), 'danger'); }
+        }).catch(() => afficherAlerte('Erreur réseau.', 'danger'));
+}
+
+function ouvrirModaleRefus(id) {
+    document.getElementById('refusReservationId').value = id;
+    document.getElementById('textMotifRefus').value = '';
+    bModalRefus.show();
+}
+
+function soumettreRefus() {
+    const id    = document.getElementById('refusReservationId').value;
+    const motif = document.getElementById('textMotifRefus').value.trim();
+    if (!motif) { alert('Veuillez saisir un motif.'); return; }
+    fetch('/api/reservations/' + id + '/refuser?motif=' + encodeURIComponent(motif), { method: 'PATCH' })
+        .then(r => {
+            if (r.ok) { bModalRefus.hide(); afficherAlerte('Demande refusée. L\'enseignant a été notifié.', 'warning'); setTimeout(() => location.reload(), 1500); }
+            else       { afficherAlerte('Impossible de traiter le refus.', 'danger'); }
+        }).catch(() => afficherAlerte('Erreur réseau.', 'danger'));
+}
+
+function afficherAlerte(message, type) {
+    const box = document.getElementById('apiAlert');
+    const icons = { success: 'bi-check-circle-fill', danger: 'bi-exclamation-octagon-fill', warning: 'bi-exclamation-triangle-fill' };
+    box.className = 'fst-alert fst-alert-' + type;
+    box.innerHTML = '<i class="bi ' + icons[type] + ' fs-5"></i> ' + message;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

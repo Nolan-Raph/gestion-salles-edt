@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div th:fragment="calculateurEffectif" id="zoneCalculEffectif">
+        <form th:action="@{/admin/academique/generer-groupes-dynamique}" method="POST" class="p-3 border rounded shadow-sm bg-light">
+            <h5><i class="bi bi-people-fill"></i> Générer Groupes Dynamiquement</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <!-- Select2 : tape pour filtrer les niveaux -->
+                    <select id="niveauCalculSelect" name="niveauId" class="form-select" required>
+                        <option value="">Rechercher un niveau...</option>
+                        <option th:each="n : ${niveaux}" th:value="${n.id}"
+                                th:text="${n.filiere != null ? n.filiere.code + ' — ' + n.intitule : n.intitule}"></option>
+                    </select>
+                    <div id="infoEffectif" class="mt-2 alert alert-info py-1 px-2" style="display:none; font-size: 0.9em;">
+                        Étudiants inscrits : <span id="nombreEtudiants" class="fw-bold">0</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <input type="number" name="effectifMax" class="form-control" placeholder="Effectif max par groupe" required>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-dark w-100">Lancer Génération</button>
+                </div>
+            </div>
+        </form>
+
+       <script>
+    // Init Select2 sur le select niveau — window.load garantit que jQuery est prêt
+    window.addEventListener('load', function() {
+        if (typeof $ !== 'undefined' && $.fn && $.fn.select2) {
+            $('#niveauCalculSelect').select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: 'Rechercher un niveau...',
+                language: { noResults: function() { return 'Aucun résultat'; } }
+            });
+            // Écoute le changement via l'événement Select2
+            $('#niveauCalculSelect').on('change', function() {
+                var niveauId = this.value;
+                var infoDiv = document.getElementById('infoEffectif');
+                var spanNombre = document.getElementById('nombreEtudiants');
+                if (niveauId) {
+                    fetch('/admin/api/niveaux/' + niveauId + '/effectif')
+                        .then(r => r.text())
+                        .then(data => { spanNombre.innerText = data; infoDiv.style.display = 'block'; })
+                        .catch(err => console.error('Erreur effectif:', err));
+                } else {
+                    infoDiv.style.display = 'none';
+                }
+            });
+        } else {
+            // Fallback : Select2 non disponible, on garde l'événement natif
+            document.getElementById('niveauCalculSelect').addEventListener('change', function() {
+                var niveauId = this.value;
+                var infoDiv = document.getElementById('infoEffectif');
+                var spanNombre = document.getElementById('nombreEtudiants');
+                if (niveauId) {
+                    fetch('/admin/api/niveaux/' + niveauId + '/effectif')
+                        .then(r => r.text())
+                        .then(data => { spanNombre.innerText = data; infoDiv.style.display = 'block'; })
+                        .catch(err => console.error('Erreur:', err));
+                } else {
+                    infoDiv.style.display = 'none';
+                }
+            });
+        }
+    });
+</script>
+    </div>
+</body>
+</html>

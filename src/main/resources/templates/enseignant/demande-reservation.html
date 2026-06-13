@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FST Settat | Espace de Réservation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --fst-navy:#1B3A6B; --fst-blue:#2563EB; --fst-blue-lt:#EFF4FF;
+            --fst-green:#059669; --fst-green-lt:#ECFDF5;
+            --fst-amber:#F59E0B; --fst-amber-lt:#FFFBEB;
+            --fst-red:#DC2626; --fst-red-lt:#FEF2F2;
+            --fst-surface:#F8FAFF; --fst-card:#FFFFFF;
+            --fst-border:#E2E8F4; --fst-muted:#64748B; --fst-text:#1E293B;
+        }
+        * { box-sizing: border-box; }
+        body { font-family:'Inter',sans-serif; background:var(--fst-surface); color:var(--fst-text); margin:0; }
+        .page-header { background:var(--fst-card); border-bottom:1px solid var(--fst-border); padding:20px 32px; }
+        .page-title { font-size:20px; font-weight:700; color:var(--fst-navy); }
+        .page-subtitle { font-size:13px; color:var(--fst-muted); margin-top:2px; }
+        .page-content { padding:28px 32px; max-width:1200px; margin:0 auto; }
+        .fst-panel { background:var(--fst-card); border:1px solid var(--fst-border); border-radius:12px; overflow:hidden; }
+        .fst-panel-header { padding:16px 22px; border-bottom:1px solid var(--fst-border); display:flex; align-items:center; justify-content:space-between; }
+        .fst-panel-title { font-size:14px; font-weight:600; color:var(--fst-text); display:flex; align-items:center; gap:8px; }
+        .fst-panel-title i { color:var(--fst-blue); }
+        .fst-panel-body { padding:22px; }
+        .fst-form-label { font-size:12px; font-weight:600; color:var(--fst-muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:5px; display:block; }
+        .fst-input { width:100%; height:38px; padding:0 12px; border:1px solid var(--fst-border); border-radius:8px; font-size:13.5px; font-family:'Inter',sans-serif; color:var(--fst-text); background:var(--fst-card); transition:border-color .15s,box-shadow .15s; }
+        .fst-input:focus { outline:none; border-color:var(--fst-blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+        textarea.fst-input { height:auto; padding:10px 12px; }
+        .select2-container--bootstrap-5 .select2-selection { border-radius:8px !important; border-color:var(--fst-border) !important; font-family:'Inter',sans-serif !important; font-size:13.5px !important; min-height:38px !important; }
+        .select2-container--bootstrap-5.select2-container--focus .select2-selection { border-color:var(--fst-blue) !important; box-shadow:0 0 0 3px rgba(37,99,235,.12) !important; }
+        .select2-container--bootstrap-5 .select2-dropdown { border-color:var(--fst-border) !important; border-radius:8px !important; font-family:'Inter',sans-serif !important; font-size:13px !important; }
+        .select2-container--bootstrap-5 .select2-results__option--highlighted { background-color:var(--fst-blue-lt) !important; color:var(--fst-navy) !important; }
+        .select2-container--bootstrap-5 .select2-results__group { font-size:11px; font-weight:700; color:var(--fst-muted); text-transform:uppercase; letter-spacing:.5px; padding:8px 12px 4px; }
+        .fst-btn { height:38px; padding:0 18px; border-radius:8px; font-size:13.5px; font-weight:600; font-family:'Inter',sans-serif; display:inline-flex; align-items:center; gap:7px; border:none; cursor:pointer; transition:all .15s; }
+        .fst-btn-primary { background:var(--fst-blue); color:#fff; }
+        .fst-btn-primary:hover { background:#1d4ed8; }
+        .fst-table { width:100%; border-collapse:collapse; }
+        .fst-table th { font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--fst-muted); font-weight:600; padding:10px 18px; background:var(--fst-surface); border-bottom:1px solid var(--fst-border); text-align:left; }
+        .fst-table td { padding:13px 18px; border-bottom:1px solid var(--fst-border); font-size:13.5px; vertical-align:middle; }
+        .fst-table tr:last-child td { border-bottom:none; }
+        .status-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+        .status-attente { background:var(--fst-amber-lt); color:#92400E; border:1px solid #FDE68A; }
+        .status-validee { background:var(--fst-green-lt); color:#065F46; border:1px solid #A7F3D0; }
+        .status-refusee { background:var(--fst-red-lt);   color:#991B1B; border:1px solid #FECACA; }
+        .fst-alert { padding:12px 16px; border-radius:10px; font-size:13.5px; display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+        .fst-alert-success { background:var(--fst-green-lt); color:#065F46; border:1px solid #A7F3D0; }
+        .fst-alert-danger   { background:var(--fst-red-lt);  color:#991B1B; border:1px solid #FECACA; }
+        .count-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; background:var(--fst-blue-lt); color:var(--fst-blue); border:1px solid #BFDBFE; }
+        .horaire-tag { font-family:monospace; font-size:12.5px; font-weight:600; background:var(--fst-blue-lt); color:var(--fst-blue); padding:3px 9px; border-radius:6px; display:inline-block; }
+        .salle-tag { font-weight:600; color:var(--fst-navy); }
+    </style>
+</head>
+<body>
+<div th:replace="~{responsable_pedagogique/navbar :: header}"></div>
+
+<div class="page-header">
+    <div class="page-title"><i class="bi bi-pencil-square me-2" style="color:var(--fst-blue)"></i>Espace de réservation</div>
+    <div class="page-subtitle">Soumettez vos besoins de salles et suivez l'état de vos demandes en temps réel</div>
+</div>
+
+<div class="page-content">
+    <div th:if="${success}" class="fst-alert fst-alert-success">
+        <i class="bi bi-check-circle-fill fs-5"></i><span th:text="${success}"></span>
+    </div>
+    <div th:if="${error}" class="fst-alert fst-alert-danger">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i><span th:text="${error}"></span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Formulaire -->
+        <div class="col-lg-4">
+            <div class="fst-panel">
+                <div class="fst-panel-header">
+                    <div class="fst-panel-title"><i class="bi bi-plus-circle-fill"></i> Nouvelle demande</div>
+                </div>
+                <div class="fst-panel-body">
+                    <form th:action="@{/enseignant/reservations/save}" th:object="${nouvelleReservation}" method="post">
+                        <div class="mb-3">
+                            <label class="fst-form-label">Date souhaitée</label>
+                            <input type="date" th:field="*{dateReservation}" class="fst-input" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="fst-form-label">Heure début</label>
+                                <input type="time" th:field="*{heureDebut}" class="fst-input" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="fst-form-label">Heure fin</label>
+                                <input type="time" th:field="*{heureFin}" class="fst-input" required>
+                            </div>
+                        </div>
+
+                        <!-- SALLE — Select2 -->
+                        <div class="mb-3">
+                            <label class="fst-form-label">Salle demandée</label>
+                            <select id="sel2Salle" th:field="*{salle}" required style="width:100%">
+                                <option value="">— Rechercher une salle —</option>
+                                <option th:each="s : ${salles}" th:value="${s.id}"
+                                        th:text="${s.nom + ' (' + s.capacite + ' places)'}"></option>
+                            </select>
+                        </div>
+
+                        <!-- MATIÈRE — Select2 -->
+                        <div class="mb-3">
+                            <label class="fst-form-label">Matière / Module</label>
+                            <select id="sel2Matiere" th:field="*{matiere}" required style="width:100%">
+                                <option value="">— Rechercher une matière —</option>
+                                <option th:each="m : ${matieres}" th:value="${m.id}"
+                                        th:text="${m.nom + (m.niveau != null ? ' — ' + m.niveau.intitule : '')}"></option>
+                            </select>
+                        </div>
+
+                        <!-- PUBLIC CIBLE — Select2 liste plate (niveaux + groupes) -->
+                        <div class="mb-3">
+                            <label class="fst-form-label">Public cible
+                                <span style="font-weight:400;text-transform:none;font-size:11px;color:var(--fst-blue);margin-left:4px">section entière ou groupe TD/TP</span>
+                            </label>
+                            <select id="sel2Groupe" th:field="*{groupe}" required style="width:100%">
+                                <option value="">— Sélectionner —</option>
+                                <option th:each="g : ${groupes}"
+                                        th:value="${g.id}"
+                                        th:text="${(g.niveau != null ? g.niveau.intitule : 'Sans niveau') + ' — ' +
+                                                   (#strings.containsIgnoreCase(g.nom, 'section') ? 'Section Entière' : g.nom) +
+                                                   (g.niveau != null and g.niveau.filiere != null ? ' (' + g.niveau.filiere.nom + ')' : '')}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="fst-form-label">Motif</label>
+                            <textarea th:field="*{motif}" class="fst-input" rows="3"
+                                      placeholder="Ex : Rattrapage du cours manqué…" required></textarea>
+                        </div>
+                        <button type="submit" class="fst-btn fst-btn-primary w-100">
+                            <i class="bi bi-send-fill"></i> Envoyer la demande
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau de suivi -->
+        <div class="col-lg-8">
+            <div class="fst-panel">
+                <div class="fst-panel-header">
+                    <div class="fst-panel-title"><i class="bi bi-clock-history"></i> Suivi de mes demandes</div>
+                    <span class="count-badge" th:text="${reservations != null ? reservations.size() : 0} + ' soumise(s)'">0</span>
+                </div>
+                <table class="fst-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th><th>Horaires</th><th>Salle</th><th>Matière &amp; public</th><th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(reservations)}">
+                            <td colspan="5" class="text-center py-5" style="color:var(--fst-muted)">
+                                <i class="bi bi-inbox" style="font-size:28px;display:block;margin-bottom:8px;opacity:.4"></i>
+                                Aucune demande pour le moment.
+                            </td>
+                        </tr>
+                        <tr th:each="r : ${reservations}">
+                            <td style="font-weight:600" th:text="${r.dateReservation}"></td>
+                            <td><span class="horaire-tag" th:text="${r.heureDebut} + ' → ' + ${r.heureFin}"></span></td>
+                            <td><span class="salle-tag" th:text="${r.salle.nom}"></span></td>
+                            <td>
+                                <div style="font-weight:600;font-size:13.5px" th:text="${r.matiere.nom}"></div>
+                                <div style="font-size:12px;color:var(--fst-muted)"
+                                     th:text="'Public : ' + ${r.groupe.nom} + ' (' + ${r.groupe.niveau.intitule} + ')'"></div>
+                            </td>
+                            <td>
+                                <span th:if="${r.statut == 'EN_ATTENTE'}" class="status-badge status-attente"><i class="bi bi-hourglass-split"></i> En attente</span>
+                                <span th:if="${r.statut == 'VALIDEE'}"    class="status-badge status-validee"><i class="bi bi-check-circle-fill"></i> Validée</span>
+                                <span th:if="${r.statut == 'REFUSEE'}"    class="status-badge status-refusee"
+                                      th:title="${r.motifRefus}" data-bs-toggle="tooltip" style="cursor:help">
+                                    <i class="bi bi-x-circle-fill"></i> Refusée
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+$(document).ready(function () {
+    const s2 = {
+        theme: 'bootstrap-5', allowClear: true, width: '100%',
+        language: { noResults: () => 'Aucun résultat', inputTooShort: () => 'Tapez pour rechercher…' }
+    };
+    $('#sel2Salle').select2({   ...s2, placeholder: '— Rechercher une salle —' });
+    $('#sel2Matiere').select2({ ...s2, placeholder: '— Rechercher une matière —' });
+    $('#sel2Groupe').select2({  ...s2, placeholder: '— Niveau ou groupe d\'étudiants —' });
+
+    $('[data-bs-toggle="tooltip"]').each(function() { new bootstrap.Tooltip(this); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>FST Settat | Dashboard Responsable</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --fst-navy:    #1B3A6B;
+            --fst-blue:    #2563EB;
+            --fst-blue-lt: #EFF4FF;
+            --fst-amber:   #F59E0B;
+            --fst-amber-lt:#FFFBEB;
+            --fst-green:   #059669;
+            --fst-green-lt:#ECFDF5;
+            --fst-red:     #DC2626;
+            --fst-red-lt:  #FEF2F2;
+            --fst-surface: #F8FAFF;
+            --fst-card:    #FFFFFF;
+            --fst-border:  #E2E8F4;
+            --fst-muted:   #64748B;
+            --fst-text:    #1E293B;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--fst-surface); color: var(--fst-text); margin: 0; }
+
+        .page-header {
+            background: var(--fst-card);
+            border-bottom: 1px solid var(--fst-border);
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--fst-navy); }
+        .page-subtitle { font-size: 13px; color: var(--fst-muted); margin-top: 2px; }
+
+        .page-content { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
+
+        /* Stat cards */
+        .stat-card {
+            background: var(--fst-card);
+            border: 1px solid var(--fst-border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: box-shadow .2s, transform .15s;
+        }
+        .stat-card:hover { box-shadow: 0 4px 20px rgba(27,58,107,.09); transform: translateY(-2px); }
+        .stat-icon {
+            width: 50px; height: 50px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; flex-shrink: 0;
+        }
+        .stat-icon.blue   { background: var(--fst-blue-lt);  color: var(--fst-blue); }
+        .stat-icon.amber  { background: var(--fst-amber-lt); color: var(--fst-amber); }
+        .stat-icon.green  { background: var(--fst-green-lt); color: var(--fst-green); }
+        .stat-icon.navy   { background: rgba(27,58,107,.08); color: var(--fst-navy); }
+        .stat-label { font-size: 12px; color: var(--fst-muted); font-weight: 500; margin-bottom: 4px; }
+        .stat-value { font-size: 28px; font-weight: 700; color: var(--fst-text); line-height: 1; }
+
+        /* Panel */
+        .fst-panel {
+            background: var(--fst-card);
+            border: 1px solid var(--fst-border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .fst-panel-header {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--fst-border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .fst-panel-title {
+            font-size: 14px; font-weight: 600; color: var(--fst-text);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .fst-panel-title i { color: var(--fst-blue); }
+        .fst-panel-body { padding: 22px; }
+
+        /* Taux progress bars */
+        .taux-card {
+            padding: 18px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--fst-border);
+            background: var(--fst-card);
+        }
+        .taux-label { font-size: 12px; color: var(--fst-muted); font-weight: 500; margin-bottom: 6px; }
+        .taux-value { font-size: 24px; font-weight: 700; color: var(--fst-text); }
+        .taux-bar { height: 5px; border-radius: 3px; background: var(--fst-border); margin-top: 10px; }
+        .taux-fill { height: 100%; border-radius: 3px; transition: width .6s ease; }
+
+        /* Action buttons */
+        .action-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 18px 20px;
+            border: 1px solid var(--fst-border);
+            border-radius: 12px;
+            background: var(--fst-card);
+            text-decoration: none;
+            color: var(--fst-text);
+            transition: all .15s;
+            flex: 1;
+        }
+        .action-btn:hover { border-color: var(--fst-blue); box-shadow: 0 4px 16px rgba(37,99,235,.1); color: var(--fst-navy); }
+        .action-btn-icon {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; flex-shrink: 0;
+        }
+        .action-btn-title { font-size: 14px; font-weight: 600; }
+        .action-btn-desc  { font-size: 12px; color: var(--fst-muted); margin-top: 2px; }
+
+        /* Export dropdown */
+        .export-btn {
+            height: 38px;
+            padding: 0 16px;
+            border-radius: 8px;
+            background: var(--fst-navy);
+            color: #fff;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: background .15s;
+        }
+        .export-btn:hover { background: #152e57; color: #fff; }
+        .export-btn::after { display: none !important; }
+        .dropdown-menu { border-radius: 10px; border: 1px solid var(--fst-border); box-shadow: 0 8px 24px rgba(27,58,107,.1); }
+        .dropdown-item { font-size: 13.5px; padding: 9px 16px; }
+        .dropdown-item:hover { background: var(--fst-surface); }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{responsable_pedagogique/navbar :: header}"></div>
+
+<div class="page-header">
+    <div>
+        <div class="page-title">
+            <i class="bi bi-speedometer2 me-2" style="color:var(--fst-blue)"></i>Tableau de bord
+        </div>
+        <div class="page-subtitle">
+            Bienvenue, <strong th:text="${adminName}">Responsable</strong> —
+            état des ressources et planifications de la FST de Settat
+        </div>
+    </div>
+    <div class="dropdown">
+        <button class="export-btn dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="bi bi-download"></i> Exporter les statistiques
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><h6 class="dropdown-header" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Rapports Direction</h6></li>
+            <li><a class="dropdown-item" th:href="@{/responsable_pedagogique/export/disponibilite/pdf}">
+                <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>Disponibilité des salles (PDF)
+            </a></li>
+            <li><a class="dropdown-item" th:href="@{/responsable_pedagogique/export/heures/excel}">
+                <i class="bi bi-file-earmark-excel-fill text-success me-2"></i>Bilan heures enseignées (Excel)
+            </a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" th:href="@{/responsable_pedagogique/export/salles/csv}">
+                <i class="bi bi-filetype-csv text-info me-2"></i>Matrice d'occupation (CSV)
+            </a></li>
+        </ul>
+    </div>
+</div>
+
+<div class="page-content">
+
+    <!-- ── KPI cards ──────────────────────────────────────────────── -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-door-open-fill"></i></div>
+                <div>
+                    <div class="stat-label">Total salles</div>
+                    <div class="stat-value" th:text="${totalSalles}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon amber"><i class="bi bi-hourglass-split"></i></div>
+                <div>
+                    <div class="stat-label">Demandes en attente</div>
+                    <div class="stat-value" style="color:var(--fst-amber)" th:text="${reservationsAttente}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="bi bi-clock-history"></i></div>
+                <div>
+                    <div class="stat-label">Heures planifiées</div>
+                    <div class="stat-value" th:text="${totalHeures} + ' h'">0 h</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon navy"><i class="bi bi-percent"></i></div>
+                <div>
+                    <div class="stat-label">Taux d'occupation moyen</div>
+                    <div class="stat-value" th:text="${tauxOccupation} + ' %'">0 %</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Taux temporels ─────────────────────────────────────────── -->
+    <div class="fst-panel mb-4">
+        <div class="fst-panel-header">
+            <div class="fst-panel-title">
+                <i class="bi bi-graph-up-arrow"></i> Évolution du taux d'occupation des locaux
+            </div>
+        </div>
+        <div class="fst-panel-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="taux-card">
+                        <div class="taux-label">Aujourd'hui</div>
+                        <div class="taux-value" th:text="${tauxJour} + ' %'">0 %</div>
+                        <div class="taux-bar">
+                            <div class="taux-fill" style="background:#0EA5E9"
+                                 th:style="'width:' + ${tauxJour} + '%;background:#0EA5E9'"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="taux-card">
+                        <div class="taux-label">Cette semaine</div>
+                        <div class="taux-value" th:text="${tauxSemaine} + ' %'">0 %</div>
+                        <div class="taux-bar">
+                            <div class="taux-fill" style="background:var(--fst-blue)"
+                                 th:style="'width:' + ${tauxSemaine} + '%;background:var(--fst-blue)'"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="taux-card">
+                        <div class="taux-label">Ce mois</div>
+                        <div class="taux-value" th:text="${tauxMois} + ' %'">0 %</div>
+                        <div class="taux-bar">
+                            <div class="taux-fill" style="background:var(--fst-green)"
+                                 th:style="'width:' + ${tauxMois} + '%;background:var(--fst-green)'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Graphiques ─────────────────────────────────────────────── -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4 col-md-6">
+            <div class="fst-panel h-100">
+                <div class="fst-panel-header">
+                    <div class="fst-panel-title"><i class="bi bi-pie-chart-fill"></i> Par type de salle</div>
+                </div>
+                <div class="fst-panel-body d-flex align-items-center justify-content-center" style="height:260px">
+                    <canvas id="sallesChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="fst-panel h-100">
+                <div class="fst-panel-header">
+                    <div class="fst-panel-title"><i class="bi bi-person-video3"></i> Heures par professeur</div>
+                </div>
+                <div class="fst-panel-body" style="height:260px">
+                    <canvas id="enseignantsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="fst-panel h-100">
+                <div class="fst-panel-header">
+                    <div class="fst-panel-title"><i class="bi bi-layers-fill"></i> Volume horaire par niveau</div>
+                </div>
+                <div class="fst-panel-body" style="height:260px">
+                    <canvas id="groupesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Actions rapides ────────────────────────────────────────── -->
+    <div class="fst-panel">
+        <div class="fst-panel-header">
+            <div class="fst-panel-title"><i class="bi bi-lightning-charge-fill"></i> Actions rapides</div>
+        </div>
+        <div class="fst-panel-body">
+            <div class="d-flex gap-3 flex-wrap">
+                <a th:href="@{/responsable_pedagogique/reservations}" class="action-btn">
+                    <div class="action-btn-icon" style="background:var(--fst-amber-lt);color:var(--fst-amber)">
+                        <i class="bi bi-calendar-check-fill"></i>
+                    </div>
+                    <div>
+                        <div class="action-btn-title">Valider les réservations</div>
+                        <div class="action-btn-desc">Consulter et traiter les demandes en attente</div>
+                    </div>
+                </a>
+                <a th:href="@{/responsable_pedagogique/planning}" class="action-btn">
+                    <div class="action-btn-icon" style="background:var(--fst-blue-lt);color:var(--fst-blue)">
+                        <i class="bi bi-calendar-plus-fill"></i>
+                    </div>
+                    <div>
+                        <div class="action-btn-title">Planifier des séances</div>
+                        <div class="action-btn-desc">Ajouter des cours à l'emploi du temps</div>
+                    </div>
+                </a>
+                <a th:href="@{/responsable_pedagogique/edt-permanent}" class="action-btn">
+                    <div class="action-btn-icon" style="background:var(--fst-green-lt);color:var(--fst-green)">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div>
+                        <div class="action-btn-title">EDT Permanent</div>
+                        <div class="action-btn-desc">Gérer la grille hebdomadaire récurrente</div>
+                    </div>
+                </a>
+                <a th:href="@{/responsable_pedagogique/salles}" class="action-btn">
+                    <div class="action-btn-icon" style="background:rgba(27,58,107,.08);color:var(--fst-navy)">
+                        <i class="bi bi-door-open-fill"></i>
+                    </div>
+                    <div>
+                        <div class="action-btn-title">Catalogue des salles</div>
+                        <div class="action-btn-desc">Gérer les salles et leur disponibilité</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+const fstColors = ['#2563EB','#059669','#0EA5E9','#F59E0B','#64748B','#7C3AED'];
+
+const statsData      = /*[[${statsParType}]]*/ {};
+const enseignantsData = /*[[${heuresParEnseignant}]]*/ {};
+const groupesData    = /*[[${heuresParNiveau}]]*/ {};
+
+// Donut salles
+new Chart(document.getElementById('sallesChart'), {
+    type: 'doughnut',
+    data: {
+        labels: Object.keys(statsData).length ? Object.keys(statsData) : ['Aucune donnée'],
+        datasets: [{ data: Object.values(statsData).length ? Object.values(statsData) : [1],
+            backgroundColor: fstColors, borderWidth: 2, borderColor: '#fff', hoverOffset: 4 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 12 }, padding: 12 } } } }
+});
+
+// Bar enseignants
+new Chart(document.getElementById('enseignantsChart'), {
+    type: 'bar',
+    data: {
+        labels: Object.keys(enseignantsData),
+        datasets: [{ label: 'Heures', data: Object.values(enseignantsData),
+            backgroundColor: '#2563EB', borderRadius: 6, borderSkipped: false }]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, grid: { color: '#F1F5F9' },
+            ticks: { font: { family: 'Inter', size: 11 } } },
+            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } } } }
+});
+
+// Bar groupes
+new Chart(document.getElementById('groupesChart'), {
+    type: 'bar',
+    data: {
+        labels: Object.keys(groupesData),
+        datasets: [{ label: 'Heures par niveau', data: Object.values(groupesData),
+            backgroundColor: '#059669', borderRadius: 6, borderSkipped: false }]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, grid: { color: '#F1F5F9' },
+            ticks: { font: { family: 'Inter', size: 11 } } },
+            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } } } }
+});
+/*]]>*/
+</script>
+</body>
+</html>
