@@ -26,10 +26,10 @@ services:
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro   # script init optionnel
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pfst_root_2025"]
-      interval: 10s
+      interval: 15s
       timeout: 5s
-      retries: 10
-      start_period: 30s
+      retries: 60
+      start_period: 60s
     networks:
       - fst_network
 
